@@ -83,6 +83,11 @@ def generate_new_recipe(
     # --- persist results ---
     db2 = SessionLocal()
     try:
+        # Take the user row lock BEFORE inserting the recipe. Inserting first would
+        # take a shared FK lock on the user row, and two parallel requests would then
+        # deadlock when both try to upgrade it to an exclusive lock.
+        auth.lock_user_row(db2, user_id)
+
         recipe = models.Recipe(
             user_id=user_id,
             name=recipe_data.get("name", req.food_name),

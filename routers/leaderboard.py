@@ -1,0 +1,90 @@
+"""
+Leaderboard endpoint.
+
+Routes:
+  GET /api/leaderboard
+"""
+
+import logging
+from typing import List
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import func
+from fastapi import Request
+import auth
+import models
+import redis_client as rc
+import schemas
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+
+limiter = Limiter(key_func=get_remote_address)
+
+
+@router.get("/api/leaderboard", response_model=schemas.LeaderboardResponse)
+@limiter.limit("30/minute")
+def get_leaderboard(request: Request, auth_data=Depends(auth.get_current_user_with_db)):
+    current_user, db = auth_data
+
+    # Try cache for top-30 list
+    cached_top30 = rc.cache_get(rc.LEADERBOARD_KEY)
+
+    if cached_top30 is not None:
+        top_30_data = [schemas.LeaderboardUser(**u) for u in cached_top30]
+    else:
+        # Only non-admin users appear on leaderboard
+        top_users = (
+            db.query(models.User)
+            .filter(models.User.role != "admin")
+            .order_by(models.User.xp.desc())
+            .limit(30)
+            .all()
+        )
+        top_30_data = [
+            schemas.LeaderboardUser(
+                rank=i + 1,
+                username=u.username,
+                xp=u.xp or 0,
+                level=u.level or 1,
+            )
+            for i, u in enumerate(top_users)
+        ]
+        rc.cache_set(
+            rc.LEADERBOARD_KEY,
+            [u.model_dump() for u in top_30_data],
+            rc.LEADERBOARD_TTL,
+        )
+
+    # Current user rank
+    user_rank = (
+        db.query(func.count(models.User.id))
+        .filter(
+            models.User.xp > (current_user.xp or 0),
+            models.User.role != "admin",
+        )
+        .scalar()
+        + 1
+    )
+
+    total_users = (
+        db.query(func.count(models.User.id))
+        .filter(models.User.role != "admin")
+        .scalar()
+    )
+
+    in_top_30 = user_rank <= 30
+
+    return schemas.LeaderboardResponse(
+        top_30=top_30_data,
+        current_user=schemas.LeaderboardUser(
+            rank=user_rank,
+            username=current_user.username,
+            xp=current_user.xp or 0,
+            level=current_user.level or 1,
+        ),
+        total_users=total_users,
+        in_top_30=in_top_30,
+    )

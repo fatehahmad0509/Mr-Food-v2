@@ -415,8 +415,22 @@ def change_email_verify(
 ):
     current_user, db = auth_data
     token = _verify_otp_db(db, current_user.id, "change_email", req.otp_code)
+
+    # The "already taken" check at request time can be outdated by now (10 min OTP window):
+    # someone else may have registered or switched to this address in the meantime.
+    if db.query(models.User).filter(
+        models.User.email == token.new_value,
+        models.User.id != current_user.id,
+    ).first():
+        raise HTTPException(status_code=400, detail="This email address is already registered.")
+
     current_user.email = token.new_value
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Two users verified the same new address at the same moment; the DB unique index decided.
+        db.rollback()
+        raise HTTPException(status_code=400, detail="This email address is already registered.")
     rc.cache_delete(rc.user_me_key(current_user.id))
     return {"ok": True, "message": "Your email address has been successfully updated."}
 
@@ -478,15 +492,27 @@ def change_password_request(
 @limiter.limit("5/minute")
 def change_password_verify(
     request: Request,
+    response: Response,
     req: schemas.ChangePasswordVerify,
     auth_data=Depends(auth.get_current_user_with_db),
 ):
     current_user, db = auth_data
-    _verify_otp_db(db, current_user.id, "change_password", req.otp_code)
+    user_id = current_user.id
+    _verify_otp_db(db, user_id, "change_password", req.otp_code)
     current_user.password_hash = auth.get_password_hash(req.new_password)
-    db.commit()
-    rc.cache_delete(rc.user_me_key(current_user.id))
-    return {"ok": True, "message": "Password updated succesfully."}
+
+    # Password change succeeded: end EVERY session of this account (including the current one),
+    # so a stolen session cannot outlive the old password. This call also commits the new hash,
+    # so the password update and the session deletion happen in one transaction.
+    auth.delete_all_user_sessions(db, user_id)
+    auth.clear_session_cookie(response)
+
+    rc.cache_delete(rc.user_me_key(user_id))
+    return {
+        "ok": True,
+        "message": "Password updated succesfully.",
+        "redirect_to": "/login",
+    }
 
 
 # ---------------------------------------------------------------------------

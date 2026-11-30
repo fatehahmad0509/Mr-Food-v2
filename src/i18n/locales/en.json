@@ -136,6 +136,8 @@
     "dailyLimit": "Daily Analysis Limit",
     "upload": "Tap to upload a photo",
     "formats": "JPG, PNG",
+    "fileTooLarge": "Image is too large. Please choose a smaller photo.",
+    "imageReadError": "Could not read this image. Please try another photo.",
     "change": "Change Photo",
     "details": "Food Details (optional)",
     "detailsPlaceholder": "e.g. portion size, ingredients...",

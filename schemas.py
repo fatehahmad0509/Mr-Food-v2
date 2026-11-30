@@ -431,8 +431,8 @@ class FoodSuggestResponse(BaseModel):
 # Calorie Photo
 # ---------------------------------------------------------------------------
 
-# 30 MB expressed as base64 character count (base64 ≈ 4/3× raw bytes)
-_MAX_IMAGE_B64_LEN = 30 * 1024 * 1024 * 4 // 3   # ~40 million chars
+# 4 MB limit on the base64 string itself (the size the vision API accepts)
+_MAX_IMAGE_B64_LEN = 4 * 1024 * 1024
 _MAX_DETAILS_LEN = 500
 
 
@@ -445,7 +445,7 @@ class CaloriePhotoRequest(BaseModel):
     @classmethod
     def image_size_valid(cls, v: str) -> str:
         if len(v) > _MAX_IMAGE_B64_LEN:
-            raise ValueError("Image is too large. Please upload an image smaller than 30 MB.")
+            raise ValueError("Image is too large. Please upload an image smaller than 4 MB.")
         return v
 
     @field_validator("details")

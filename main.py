@@ -229,7 +229,7 @@ def _cleanup_old_limits() -> None:
                 logger.debug("Old limit/session/OTP cleanup done.")
         except Exception as exc:
             logger.error("Cleanup thread error: %s", exc)
-        time.sleep(3600)  # once per hour
+        time.sleep(43200)
 
 
 threading.Thread(target=_cleanup_old_limits, daemon=True, name="cleanup").start()

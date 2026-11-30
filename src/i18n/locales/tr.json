@@ -136,6 +136,8 @@
     "dailyLimit": "Günlük Analiz Hakkı",
     "upload": "Fotoğraf yüklemek için dokun",
     "formats": "JPG, PNG",
+    "fileTooLarge": "Görsel çok büyük. Lütfen daha küçük bir fotoğraf seçin.",
+    "imageReadError": "Bu görsel okunamadı. Lütfen başka bir fotoğraf deneyin.",
     "change": "Fotoğrafı Değiştir",
     "details": "Yemekle İlgili Detay (isteğe bağlı)",
     "detailsPlaceholder": "Örn: porsiyon büyüklüğü, içindekiler...",

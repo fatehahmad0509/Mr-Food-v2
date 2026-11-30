@@ -172,85 +172,22 @@ app.add_middleware(
 # Database initialisation & startup migration
 # ---------------------------------------------------------------------------
 
-def run_startup_migration() -> None:
-    """Create all tables and apply safe ALTER TABLE migrations."""
-    logger.info("Running startup DB migration…")
-    try:
-        # Create all tables defined in models
-        models.Base.metadata.create_all(bind=database.engine)
+def init_database() -> None:
+    """Create every table and index in its final form (no-op for tables that already exist).
 
-        with database.engine.connect() as conn:
-            # Migrate is_plus → role (safe no-op if column already exists / dropped)
-            try:
-                conn.execute(text(
-                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(32) "
-                    "NOT NULL DEFAULT 'user'"
-                ))
-                # Migrate existing is_plus=True → role='plus'
-                conn.execute(text(
-                    "UPDATE users SET role = 'plus' "
-                    "WHERE role = 'user' AND is_plus = TRUE"
-                ))
-            except Exception:
-                pass  # Column may not exist on fresh install
-
-            # Legacy columns / indexes for existing deployments
-            for stmt in [
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS full_name VARCHAR",
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR",
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS goal VARCHAR",
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_calorie_goal INTEGER",
-                "CREATE INDEX IF NOT EXISTS ix_users_username ON users (username)",
-                "CREATE INDEX IF NOT EXISTS ix_users_email ON users (email)",
-                "CREATE INDEX IF NOT EXISTS ix_sessions_user_id ON sessions (user_id)",
-                "CREATE INDEX IF NOT EXISTS ix_sessions_expires_at ON sessions (expires_at)",
-                "CREATE INDEX IF NOT EXISTS ix_recipes_user_id_created_at ON recipes (user_id, created_at)",
-                "CREATE INDEX IF NOT EXISTS ix_calorie_logs_user_id_date ON calorie_logs (user_id, date)",
-                "CREATE INDEX IF NOT EXISTS ix_otp_tokens_user_action ON otp_tokens (user_id, action)",
-                "CREATE INDEX IF NOT EXISTS ix_otp_tokens_expires_at ON otp_tokens (expires_at)",
-                "CREATE INDEX IF NOT EXISTS ix_usage_limits_user_date ON usage_limits (user_id, date)",
-                "CREATE INDEX IF NOT EXISTS ix_chefbot_limits_user_date ON chefbot_limits (user_id, date)",
-                "CREATE INDEX IF NOT EXISTS ix_food_suggest_limits_user_date ON food_suggest_limits (user_id, date)",
-                "CREATE INDEX IF NOT EXISTS ix_calorie_photo_limits_user_date ON calorie_photo_limits (user_id, date)",
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE",
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE",
-            ]:
-                try:
-                    conn.execute(text(stmt))
-                except Exception as exc:
-                    logger.debug("Migration stmt skipped (%s): %s", exc, stmt)
-
-            conn.commit()
-        logger.info("DB migration complete.")
-    except Exception as exc:
-        logger.error("DB migration failed (non-critical): %s", exc)
-
-
-run_startup_migration()
-
-
-def ensure_case_insensitive_username_index() -> None:
-    """Unique index on lower(username) so 'Ali' and 'ali' cannot both exist.
-
-    Runs on its own autocommit connection so a failure here (e.g. existing
-    case-duplicate usernames) cannot poison the migration transaction above.
+    Schema changes after the first deployment are NOT applied by create_all();
+    apply them manually (SQL) or with Alembic. Failures are not swallowed: if the
+    database is unreachable the app should not start.
     """
-    try:
-        with database.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            conn.execute(text(
-                "CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username_lower ON users (lower(username))"
-            ))
-        logger.info("Case-insensitive username index ready.")
-    except Exception as exc:
-        logger.error(
-            "Could not create ux_users_username_lower (case-duplicate usernames exist?): %s", exc
-        )
+    logger.info("Initialising database schema…")
+    models.Base.metadata.create_all(bind=database.engine)
+    logger.info("Database schema ready.")
 
 
-ensure_case_insensitive_username_index()
+init_database()
 
 # ---------------------------------------------------------------------------
-# Background: cleanup old limit records
+# Background: cleanup old limit records, expired sessions/OTPs, unverified accounts
 # ---------------------------------------------------------------------------
 
 def _cleanup_old_limits() -> None:
@@ -273,11 +210,26 @@ def _cleanup_old_limits() -> None:
                 session.query(models.OTPToken).filter(
                     models.OTPToken.expires_at < datetime.utcnow()
                 ).delete()
+                # Accounts that never verified their email within 24 hours
+                # (ORM delete so relationship cascades run; admins are never touched)
+                stale_users = (
+                    session.query(models.User)
+                    .filter(
+                        models.User.is_verified == False,  # noqa: E712
+                        models.User.role != "admin",
+                        models.User.created_at < datetime.utcnow() - timedelta(hours=24),
+                    )
+                    .all()
+                )
+                for stale in stale_users:
+                    session.delete(stale)
                 session.commit()
+                if stale_users:
+                    logger.info("Deleted %d unverified account(s) older than 24h.", len(stale_users))
                 logger.debug("Old limit/session/OTP cleanup done.")
         except Exception as exc:
             logger.error("Cleanup thread error: %s", exc)
-        time.sleep(86400)  # once per day
+        time.sleep(3600)  # once per hour
 
 
 threading.Thread(target=_cleanup_old_limits, daemon=True, name="cleanup").start()

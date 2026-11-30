@@ -1,6 +1,6 @@
 from sqlalchemy import (
     Column, Integer, String, Boolean, Date, DateTime,
-    ForeignKey, Index, Float, Text
+    ForeignKey, Index, Float, Text, func
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
@@ -16,6 +16,10 @@ from database import Base
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        # 'Ali' and 'ali' cannot both exist
+        Index("ux_users_username_lower", func.lower(Column("username")), unique=True),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(64), unique=True, nullable=False, index=True)

@@ -136,6 +136,8 @@
     "dailyLimit": "Gündəlik Analiz Hüququ",
     "upload": "Şəkil yükləmək üçün toxunun",
     "formats": "JPG, PNG",
+    "fileTooLarge": "Şəkil çox böyükdür. Zəhmət olmasa daha kiçik şəkil seçin.",
+    "imageReadError": "Bu şəkli oxumaq mümkün olmadı. Başqa şəkil yoxlayın.",
     "change": "Şəkli dəyişdir",
     "details": "Ətraflı (istəyə görə)",
     "detailsPlaceholder": "Məs: porsiya ölçüsü...",

@@ -26,20 +26,50 @@ export default function CaloriePhotoPage() {
 
   const pct = Math.min(100, (limit.used / dailyLimit) * 100)
 
-  const handleFile = (file) => {
+  // Backend accepts at most 4 MB of base64 text. Phone photos are usually bigger, so the
+  // image is scaled down and re-encoded as JPEG here before it is sent.
+  const MAX_B64_LENGTH = 4 * 1024 * 1024 - 1024
+  const MAX_SIDE = 1280
+
+  const compressImage = (file) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * scale))
+      canvas.height = Math.max(1, Math.round(img.height * scale))
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#fff' // PNG transparency -> white instead of black
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      for (const quality of [0.85, 0.7, 0.55, 0.4]) {
+        const dataUrl = canvas.toDataURL('image/jpeg', quality)
+        if (dataUrl.length <= MAX_B64_LENGTH) return resolve(dataUrl)
+      }
+      reject(new Error('too-large'))
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')) }
+    img.src = url
+  })
+
+  const handleFile = async (file) => {
     if (!file) return
-    // 30 MB client-side guard (backend enforces the same limit)
-    if (file.size > 30 * 1024 * 1024) {
-      showToast(t('caloriePhoto.fileTooLarge'), 'error')
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      setPreview(e.target.result)
-      setImage(e.target.result)
+    try {
+      const dataUrl = await compressImage(file)
+      setPreview(dataUrl)
+      setImage(dataUrl)
       setResult(null)
+    } catch (err) {
+      showToast(
+        t(err.message === 'too-large' ? 'caloriePhoto.fileTooLarge' : 'caloriePhoto.imageReadError'),
+        'error'
+      )
+    } finally {
+      // allow choosing the same file again
+      if (fileRef.current) fileRef.current.value = ''
     }
-    reader.readAsDataURL(file)
   }
 
   const handleAnalyze = async () => {

@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timedelta
+from urllib.parse import urlparse
 
 # ---------------------------------------------------------------------------
 # Env validation — fail fast before any heavy imports
@@ -159,6 +160,49 @@ app.add_middleware(HTTPSRedirectMiddleware)
 ALLOWED_ORIGINS = os.environ.get(
     "ALLOWED_ORIGINS",""
 ).split(",")
+
+# ---------------------------------------------------------------------------
+# CSRF protection: Origin check for state-changing requests
+# ---------------------------------------------------------------------------
+# The session cookie must be SameSite=None (frontend and backend live on
+# different domains), so the browser also attaches it to requests started by
+# other sites. Browsers always send an Origin header on cross-site POST / PUT /
+# PATCH / DELETE requests and a page cannot fake it, so rejecting unknown
+# origins here blocks CSRF without touching the cookie settings.
+#
+# Requests without an Origin header (curl, Postman, server-to-server) are let
+# through: CSRF only works through a victim's browser, which always sends it.
+
+_UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+_TRUSTED_ORIGINS = {
+    o.strip().rstrip("/").lower() for o in ALLOWED_ORIGINS if o.strip()
+}
+
+
+class OriginCheckMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if request.method in _UNSAFE_METHODS:
+            origin = request.headers.get("origin")
+            if origin is not None:
+                origin_norm = origin.strip().rstrip("/").lower()
+                # Same-origin requests (e.g. Swagger UI at /docs on the backend itself)
+                own_host = (request.headers.get("host") or "").lower()
+                same_origin = urlparse(origin_norm).netloc == own_host and own_host != ""
+                if origin_norm not in _TRUSTED_ORIGINS and not same_origin:
+                    logger.warning(
+                        "Blocked %s %s from untrusted origin %r",
+                        request.method, request.url.path, origin,
+                    )
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": "Request origin is not allowed."},
+                    )
+        return await call_next(request)
+
+
+# Added before CORSMiddleware so CORS stays the outer layer (preflight
+# OPTIONS requests are answered by CORS and never reach this check).
+app.add_middleware(OriginCheckMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

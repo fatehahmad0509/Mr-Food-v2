@@ -38,7 +38,7 @@ function Bubble({ role, content }) {
 
 export default function ChefBotPage() {
   const { t, i18n } = useTranslation()
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   // Only real conversation messages live in state. The greeting is rendered from
   // the translation file, so it follows the selected language and is never sent to the AI.
   const [messages, setMessages] = useState([])
@@ -73,6 +73,7 @@ export default function ChefBotPage() {
       const { data } = await api.post('/chefbot', { messages: newMessages, language: getLang(i18n) })
       setMessages(m => [...m, { role: 'assistant', content: data.reply }])
       setLimit(l => ({ ...l, used: l.used + 1 }))
+      refreshUser() // each answered message gives XP
     } catch (err) {
       showToast(translateApiMessage(err.response?.data?.detail, t) || t('common.error'), 'error')
     } finally {

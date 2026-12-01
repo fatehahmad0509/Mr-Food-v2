@@ -9,7 +9,7 @@ import { getLang } from '../utils/format'
 
 export default function CaloriePhotoPage() {
   const { t, i18n } = useTranslation()
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
   const [details, setDetails] = useState('')
@@ -79,6 +79,7 @@ export default function CaloriePhotoPage() {
     try {
       const { data } = await api.post('/calorie-photo/analyze', { image, details, language: getLang(i18n) })
       setResult(data)
+      if (!data.error) refreshUser() // a successful analysis gives XP
       // The backend returns the real usage count (unchanged when the analysis failed)
       if (typeof data.used === 'number') {
         setLimit(l => ({ ...l, used: data.used }))

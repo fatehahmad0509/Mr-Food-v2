@@ -77,12 +77,13 @@ const DYNAMIC_PATTERNS = [
     vars: (m) => ({ count: m[1] }),
   },
   {
-    re: /^You have reached your daily calorie analyze limit \((\d+)\)\.With your Plus membership, you can perform 10 analyses\.$/,
+    // The backend sends "(N). With ..." (with a space); \s* also accepts it without one
+    re: /^You have reached your daily calorie analyze limit \((\d+)\)\.\s*With your Plus membership, you can perform 10 analyses\.$/,
     key: 'api.errors.caloriePhotoLimitPlus',
     vars: (m) => ({ count: m[1] }),
   },
   {
-    re: /^You have reached your daily calorie analyze limit \((\d+)\)\.Upgrade to a Plus membership to perform 10 analyses\.$/,
+    re: /^You have reached your daily calorie analyze limit \((\d+)\)\.\s*Upgrade to a Plus membership to perform 10 analyses\.$/,
     key: 'api.errors.caloriePhotoLimitFree',
     vars: (m) => ({ count: m[1] }),
   },

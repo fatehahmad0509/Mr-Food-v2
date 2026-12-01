@@ -24,6 +24,10 @@ const STATIC_MAP = {
   'No registered email address found.': 'api.errors.noEmailFound',
   'No suitable meal record found.': 'api.errors.noMealFound',
   'Promo code not found.': 'api.errors.promoNotFound',
+  'Promo code cannot be empty.': 'api.errors.promoEmpty',
+  'Promo code must be at most 10 characters long.': 'api.errors.promoTooLong',
+  'Please enter a valid email address.': 'api.errors.invalidEmail',
+  'Email address must be at most 50 characters long.': 'api.errors.emailTooLong',
   'Session not found. Please log in.': 'api.errors.sessionNotFoundLogin',
   'Session not found.': 'api.errors.sessionNotFound',
   'The current password is incorrect.': 'api.errors.currentPasswordIncorrect',
@@ -136,8 +140,9 @@ export function translateApiMessage(message, t) {
   if (Array.isArray(message)) {
     const first = message[0]
     const raw = (first && (first.msg || first.message)) || t('common.error')
-    // Pydantic v2 prefixes field_validator errors with "Value error, " — strip it.
-    return raw.replace(/^Value error,\s*/i, '')
+    // Pydantic v2 prefixes field_validator errors with "Value error, " — strip it,
+    // then translate it like any other message (falls back to the English text).
+    return translateApiMessage(String(raw).replace(/^Value error,\s*/i, ''), t)
   }
 
   // Guard: if detail is an object (unexpected shape) fall back gracefully.

@@ -300,7 +300,11 @@
       "recipeLimit": "Gündəlik resept yaratma limitinizə ({{count}}) çatdınız, sabah yenidən cəhd edin.",
       "caloriePhotoLimitPlus": "Gündəlik kalori analiz limitinizə ({{count}}) çatdınız. Plus üzvlüyünüzlə 10 analiz edə bilərsiniz.",
       "caloriePhotoLimitFree": "Gündəlik kalori analiz limitinizə ({{count}}) çatdınız. Plus üzvlüyə keçərək 10 analiz edə bilərsiniz.",
-      "noFoodDetected": "Şəkildə yemək aşkar edilmədi. Zəhmət olmasa aydın yemək şəkli yükləyin."
+      "noFoodDetected": "Şəkildə yemək aşkar edilmədi. Zəhmət olmasa aydın yemək şəkli yükləyin.",
+      "promoEmpty": "Promo kod boş ola bilməz.",
+      "promoTooLong": "Promo kod ən çox 10 simvol ola bilər.",
+      "invalidEmail": "Zəhmət olmasa, düzgün e-poçt ünvanı daxil edin.",
+      "emailTooLong": "E-poçt ünvanı ən çox 50 simvol ola bilər."
     },
     "success": {
       "passwordUpdated": "Şifrəniz uğurla yeniləndi.",

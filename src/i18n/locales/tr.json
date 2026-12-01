@@ -300,7 +300,11 @@
       "recipeLimit": "Günlük tarif oluşturma limitinize ({{count}}) ulaştınız, yarın tekrar deneyin.",
       "caloriePhotoLimitPlus": "Günlük kalori analizi limitinize ({{count}}) ulaştınız. Plus üyeliğinizle 10 analiz yapabilirsiniz.",
       "caloriePhotoLimitFree": "Günlük kalori analizi limitinize ({{count}}) ulaştınız. Plus üyeliğe geçerek 10 analiz yapabilirsiniz.",
-      "noFoodDetected": "Fotoğrafta yemek tespit edilemedi. Lütfen net bir yemek fotoğrafı yükleyin."
+      "noFoodDetected": "Fotoğrafta yemek tespit edilemedi. Lütfen net bir yemek fotoğrafı yükleyin.",
+      "promoEmpty": "Promosyon kodu boş olamaz.",
+      "promoTooLong": "Promosyon kodu en fazla 10 karakter olabilir.",
+      "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+      "emailTooLong": "E-posta adresi en fazla 50 karakter olabilir."
     },
     "success": {
       "passwordUpdated": "Şifreniz başarıyla güncellendi.",

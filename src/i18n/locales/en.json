@@ -300,7 +300,11 @@
       "recipeLimit": "You have reached your daily recipe generating limit ({{count}}), try again tomorrow.",
       "caloriePhotoLimitPlus": "You have reached your daily calorie analysis limit ({{count}}). With your Plus membership, you can perform 10 analyses.",
       "caloriePhotoLimitFree": "You have reached your daily calorie analysis limit ({{count}}). Upgrade to Plus membership to perform 10 analyses.",
-      "noFoodDetected": "No food detected in the image. Please upload a clear food photo."
+      "noFoodDetected": "No food detected in the image. Please upload a clear food photo.",
+      "promoEmpty": "Promo code cannot be empty.",
+      "promoTooLong": "Promo code must be at most 10 characters long.",
+      "invalidEmail": "Please enter a valid email address.",
+      "emailTooLong": "Email address must be at most 50 characters long."
     },
     "success": {
       "passwordUpdated": "Password updated successfully.",

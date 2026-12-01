@@ -6,6 +6,9 @@ import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import { translateApiMessage } from '../utils/apiMessages'
 
+// Quick client-side shape check (name@domain.tld); the backend does the full validation.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 const GOALS = ['weight_loss', 'weight_gain', 'maintain']
 
 const variants = {
@@ -185,7 +188,7 @@ export default function OnboardingPage() {
                   <label className="label">{t('auth.email')}</label>
                   <div className="input-wrap">
                     <i className="ph ph-envelope icon-left" />
-                    <input className="input has-left" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('auth.placeholderEmail')} maxLength={254} />
+                    <input className="input has-left" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('auth.placeholderEmail')} maxLength={50} autoCapitalize="none" autoComplete="email" />
                   </div>
                 </div>
               </div>
@@ -272,6 +275,7 @@ export default function OnboardingPage() {
         {step === 2 && (
           <button className="btn" onClick={() => {
             if (!fullName.trim() || !username.trim() || !email.trim()) { setError(t('onboarding.allFieldsRequired')); return }
+            if (!EMAIL_RE.test(email.trim())) { setError(t('api.errors.invalidEmail')); return }
             setError(''); go(1)
           }}>
             {t('onboarding.next')}

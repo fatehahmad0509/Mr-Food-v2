@@ -536,8 +536,15 @@ def change_username(
         raise HTTPException(status_code=400, detail="Username is already taken.")
     
     current_user.username = req.new_username
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Two users claimed the same name at the same moment; the check above passed
+        # for both, the unique index (ux_users_username_lower) let only one win.
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Username is already taken.")
     rc.cache_delete(rc.user_me_key(current_user.id))
+    rc.cache_delete(rc.LEADERBOARD_KEY)  # the cached top-30 still shows the old name
     return {"ok": True, "new_username": req.new_username}
 
 

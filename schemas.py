@@ -5,7 +5,8 @@ import re
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, EmailStr, field_validator
+from email_validator import EmailNotValidError, validate_email
+from pydantic import BaseModel, field_validator
 
 # Languages the AI can answer in (must match the frontend languages)
 SUPPORTED_LANGUAGES = ("tr", "en", "ru", "az")
@@ -17,10 +18,13 @@ _USERNAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 def normalize_email(value: str) -> str:
     """Trim and lowercase an email address so lookups and uniqueness checks are case-insensitive."""
     v = (value or "").strip().lower()
-    if not v or "@" not in v:
-        raise ValueError("Please enter a valid email address.")
     if len(v) > 50:
         raise ValueError("Email address must be at most 50 characters long.")
+    try:
+        # Syntax check only (local part, '@', domain with a dot); no DNS lookup.
+        validate_email(v, check_deliverability=False)
+    except EmailNotValidError:
+        raise ValueError("Please enter a valid email address.")
     return v
 
 
@@ -505,18 +509,26 @@ class LeaderboardResponse(BaseModel):
 # Promo
 # ---------------------------------------------------------------------------
 
+PROMO_CODE_MAX_LEN = 10
+
+
+def normalize_promo_code(value: str) -> str:
+    """Trim + uppercase a promo code; shared by redeem and admin create so both accept the same codes."""
+    v = (value or "").strip().upper()
+    if not v:
+        raise ValueError("Promo code cannot be empty.")
+    if len(v) > PROMO_CODE_MAX_LEN:
+        raise ValueError("Promo code must be at most 10 characters long.")
+    return v
+
+
 class PromoRedeemRequest(BaseModel):
     code: str
 
     @field_validator("code")
     @classmethod
     def code_valid(cls, v: str) -> str:
-        v = v.strip().upper()
-        if not v:
-            raise ValueError("Promo code cannot be empty.")
-        if len(v) > 10:
-            raise ValueError("Promo code must be at most 10 characters long.")
-        return v
+        return normalize_promo_code(v)
 
 
 class PromoRedeemResponse(BaseModel):
@@ -571,6 +583,12 @@ class AdminPromoCreate(BaseModel):
     reward_type: str
     reward_value: int = 0
     remaining_uses: int = 1
+
+    @field_validator("code")
+    @classmethod
+    def code_valid(cls, v: str) -> str:
+        # Same rule as redeem: a longer code could be created but never redeemed
+        return normalize_promo_code(v)
 
     @field_validator("reward_type")
     @classmethod

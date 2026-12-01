@@ -50,6 +50,12 @@ router = APIRouter()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 OTP_TTL_MINUTES = 10
+OTP_MAX_ATTEMPTS = 5             # wrong guesses allowed per code, then the code is burned
+OTP_MAX_REQUESTS_PER_HOUR = 5    # new codes per user and action per hour
+# => at most 25 guesses per hour against a 1,000,000-value code space
+
+OTP_REQUEST_LIMIT_MSG = "Too many codes requested. Please try again later."
+OTP_ATTEMPTS_EXCEEDED_MSG = "Too many failed attempts. Please request a new code."
 
 
 # ---------------------------------------------------------------------------
@@ -85,6 +91,17 @@ def _send_login_notification_async(email: str, username: str, ip: str, ua: str) 
     threading.Thread(target=_run, daemon=True, name="login-notify").start()
 
 
+def _send_email_changed_notice_async(old_email: str, username: str, new_email: str) -> None:
+    """Notify the previous address about an email change, without blocking the request."""
+    def _run() -> None:
+        try:
+            mail.send_email_changed_notice(old_email, username, new_email)
+        except Exception as exc:
+            logger.error("Email-changed notice failed: %s", exc)
+
+    threading.Thread(target=_run, daemon=True, name="email-changed-notify").start()
+
+
 def _check_streak(user: models.User) -> None:
     today = _get_turkey_date()
     if user.last_recipe_date is None:
@@ -101,12 +118,35 @@ def _store_otp_db(
     otp_code: str,
     new_value: Optional[str] = None,
 ) -> None:
-    """Hash OTP and store in DB (and Redis if available)."""
-    # Invalidate any existing OTP for the same action
+    """Hash OTP and store in DB (and Redis if available).
+
+    Raises HTTP 429 when the user already requested OTP_MAX_REQUESTS_PER_HOUR codes
+    for this action in the last hour. Without this cap an attacker could request a
+    fresh code after every OTP_MAX_ATTEMPTS wrong guesses and keep guessing forever.
+    """
+    # Serialise code requests of the same user so the count below can't be raced
+    auth.lock_user_row(db, user_id)
+
+    recent = (
+        db.query(func.count(models.OTPToken.id))
+        .filter(
+            models.OTPToken.user_id == user_id,
+            models.OTPToken.action == action,
+            models.OTPToken.created_at >= datetime.utcnow() - timedelta(hours=1),
+        )
+        .scalar()
+    )
+    if recent >= OTP_MAX_REQUESTS_PER_HOUR:
+        db.rollback()  # release the row lock
+        raise HTTPException(status_code=429, detail=OTP_REQUEST_LIMIT_MSG)
+
+    # Invalidate older codes for the same action. They are marked as used instead of
+    # deleted, so they still count towards the hourly limit above.
     db.query(models.OTPToken).filter(
         models.OTPToken.user_id == user_id,
         models.OTPToken.action == action,
-    ).delete()
+        models.OTPToken.used == False,  # noqa: E712
+    ).update({models.OTPToken.used: True}, synchronize_session=False)
 
     hashed = _hash_otp(otp_code)
     token = models.OTPToken(
@@ -129,23 +169,47 @@ def _verify_otp_db(
     action: str,
     otp_code: str,
 ) -> Optional[models.OTPToken]:
-    """Return OTPToken if valid, else raise HTTPException."""
+    """Return OTPToken if valid, else raise HTTPException.
+
+    Every wrong guess is counted on the token; after OTP_MAX_ATTEMPTS wrong guesses
+    the token is burned and the user has to request a new code.
+    """
     now = datetime.utcnow()
     token: Optional[models.OTPToken] = (
         db.query(models.OTPToken)
         .filter(
             models.OTPToken.user_id == user_id,
             models.OTPToken.action == action,
-            models.OTPToken.used == False,
+            models.OTPToken.used == False,  # noqa: E712
             models.OTPToken.expires_at > now,
         )
+        .order_by(models.OTPToken.created_at.desc())
+        # Row lock: parallel guesses are counted one by one and a valid code
+        # can't be consumed twice by two simultaneous requests.
+        .with_for_update()
         .first()
     )
-    if not token or not _verify_otp(otp_code, token.token_hash):
+    if not token:
+        db.rollback()
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Expired or invalid token.",
         )
+
+    if not _verify_otp(otp_code, token.token_hash):
+        token.attempts = (token.attempts or 0) + 1
+        burned = token.attempts >= OTP_MAX_ATTEMPTS
+        if burned:
+            token.used = True
+            rc.delete_otp(user_id, action)
+        # Commit BEFORE raising, otherwise the request session is closed
+        # without a commit and the attempt counter would be rolled back.
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=OTP_ATTEMPTS_EXCEEDED_MSG if burned else "Expired or invalid token.",
+        )
+
     # Mark as used
     token.used = True
     db.commit()
@@ -378,18 +442,27 @@ def delete_account(
 # ---------------------------------------------------------------------------
 
 @router.post("/api/user/change-email/request")
-@limiter.limit("30/minute")
+@limiter.limit("5/minute")
 def change_email_request(
     request: Request,
     req: schemas.ChangeEmailRequest,
     auth_data=Depends(auth.get_current_user_with_db),
 ):
+    """Start an email change.
+
+    - The current password is required, so a stolen session alone can't take over
+      the account by moving it to the attacker's address.
+    - The code is sent to the NEW address, which proves the user owns it.
+    - After the change, the OLD address gets a notice (see change_email_verify).
+    """
     current_user, db = auth_data
     if not current_user.email:
         raise HTTPException(
             status_code=400,
             detail="To change your email address, you must have an existing email address.",
         )
+    if not auth.verify_password(req.password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="The current password is incorrect.")
     # Check new email not taken
     if db.query(models.User).filter(
         models.User.email == req.new_email,
@@ -400,14 +473,15 @@ def change_email_request(
     otp = _generate_otp()
     _store_otp_db(db, current_user.id, "change_email", otp, new_value=req.new_email)
 
-    sent = mail.send_change_email_otp(current_user.email, current_user.username, otp)
+    # Sent to the NEW address: only its owner can read the code
+    sent = mail.send_change_email_otp(req.new_email, current_user.username, otp)
     if not sent:
         raise HTTPException(status_code=500, detail="An error has occured, please try again.")
     return {"ok": True, "message": "The code has been sent."}
 
 
 @router.post("/api/user/change-email/verify")
-@limiter.limit("30/minute")
+@limiter.limit("5/minute")
 def change_email_verify(
     request: Request,
     req: schemas.ChangeEmailVerify,
@@ -424,7 +498,10 @@ def change_email_verify(
     ).first():
         raise HTTPException(status_code=400, detail="This email address is already registered.")
 
-    current_user.email = token.new_value
+    old_email = current_user.email
+    new_email = token.new_value
+    username = current_user.username
+    current_user.email = new_email
     try:
         db.commit()
     except IntegrityError:
@@ -432,6 +509,11 @@ def change_email_verify(
         db.rollback()
         raise HTTPException(status_code=400, detail="This email address is already registered.")
     rc.cache_delete(rc.user_me_key(current_user.id))
+
+    # Tell the old address, so the real owner notices a change they didn't make
+    if old_email and old_email != new_email:
+        _send_email_changed_notice_async(old_email, username, new_email)
+
     return {"ok": True, "message": "Your email address has been successfully updated."}
 
 
@@ -528,7 +610,15 @@ def forgot_password(request: Request, req: schemas.ForgotPasswordRequest, db: Se
         return {"ok": True, "message": "The code has been sent."}
 
     otp = _generate_otp()
-    _store_otp_db(db, user.id, "forgot_password", otp)
+    try:
+        _store_otp_db(db, user.id, "forgot_password", otp)
+    except HTTPException as exc:
+        if exc.status_code != 429:
+            raise
+        # Hourly code limit reached. Answer exactly like the success case so this
+        # endpoint still can't be used to find out which emails are registered.
+        logger.warning("forgot-password code limit reached for user %s", user.id)
+        return {"ok": True, "message": "The code has been sent."}
     mail.send_forgot_password_otp(user.email, user.username, otp)
     return {"ok": True, "message": "The code has been sent."}
 

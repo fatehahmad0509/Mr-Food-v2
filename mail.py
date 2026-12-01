@@ -200,10 +200,11 @@ def _otp_template(title: str, intro: str, otp_code: str, note: str) -> str:
 # ---------------------------------------------------------------------------
 
 def send_change_email_otp(to_email: str, username: str, otp_code: str) -> bool:
+    """Sent to the NEW address to prove the user owns it."""
     html = _otp_template(
-        title="Change Your Email Address",
+        title="Confirm Your New Email Address",
         intro=f"Hello <strong>{_h(username)}</strong>, use the 6-digit verification code below "
-              "to change your email address.",
+              "to confirm this address as the new email of your Mr.Food account.",
         otp_code=otp_code,
         note="This code is valid for 10 minutes and can only be used once.",
     )
@@ -211,6 +212,55 @@ def send_change_email_otp(to_email: str, username: str, otp_code: str) -> bool:
         to_email=to_email,
         to_name=username,
         subject="Mr.Food — Email Change Verification",
+        html_body=html,
+    )
+
+
+def send_email_changed_notice(to_email: str, username: str, new_email: str) -> bool:
+    """Sent to the OLD address after the email of the account was changed."""
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Your Email Address Was Changed</title></head>
+<body style="font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0;">
+  <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f4f4">
+    <tr><td align="center" style="padding:40px 0;">
+      <table width="480" cellpadding="0" cellspacing="0" bgcolor="#ffffff"
+             style="border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);">
+        <tr>
+          <td style="background:linear-gradient(135deg,#FF6B35,#FF8C61);
+                     border-radius:12px 12px 0 0;padding:28px 32px;text-align:center;">
+            <h1 style="margin:0;color:#fff;font-size:24px;">🍽️ Mr.Food</h1>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px;">
+            <h2 style="color:#333;margin-top:0;">Your Email Address Was Changed</h2>
+            <p style="color:#555;line-height:1.6;">
+              Hello <strong>{_h(username)}</strong>, the email address of your Mr.Food account
+              was changed to <strong>{_h(new_email)}</strong>.
+              This address will no longer receive messages about your account.
+            </p>
+            <p style="color:#e74c3c;font-size:13px;">
+              ⚠️ If you did not make this change, contact the support team immediately.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#f9f9f9;border-radius:0 0 12px 12px;
+                     padding:16px 32px;text-align:center;">
+            <p style="margin:0;color:#bbb;font-size:12px;">© 2024 Mr.Food.</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+    return _send_via_brevo(
+        to_email=to_email,
+        to_name=username,
+        subject="Mr.Food — Your Email Address Was Changed",
         html_body=html,
     )
 

@@ -225,6 +225,14 @@ def init_database() -> None:
     """
     logger.info("Initialising database schema…")
     models.Base.metadata.create_all(bind=database.engine)
+
+    # Small idempotent migrations for columns added after the first deployment
+    # (create_all() never alters an existing table).
+    with database.engine.begin() as conn:
+        conn.execute(text(
+            "ALTER TABLE otp_tokens "
+            "ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0"
+        ))
     logger.info("Database schema ready.")
 
 
@@ -250,9 +258,10 @@ def _cleanup_old_limits() -> None:
                 session.query(models.Session).filter(
                     models.Session.expires_at < datetime.utcnow()
                 ).delete()
-                # Expired OTP tokens
+                # Old OTP tokens. Kept for a day (not just until they expire) because
+                # the "max codes per hour" limit counts recently created tokens.
                 session.query(models.OTPToken).filter(
-                    models.OTPToken.expires_at < datetime.utcnow()
+                    models.OTPToken.created_at < datetime.utcnow() - timedelta(days=1)
                 ).delete()
                 # Accounts that never verified their email within 24 hours
                 # (ORM delete so relationship cascades run; admins are never touched)

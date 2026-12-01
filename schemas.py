@@ -202,6 +202,7 @@ class DeleteAccountRequest(BaseModel):
 
 class ChangeEmailRequest(BaseModel):
     new_email: str
+    password: str   # current password, re-checked before an email change
 
     @field_validator("new_email")
     @classmethod

@@ -89,6 +89,8 @@ class OTPToken(Base):
     new_value = Column(String(255), nullable=True)   # Stores new email / new username for verification
     expires_at = Column(DateTime, nullable=False)
     used = Column(Boolean, default=False)
+    # Wrong guesses for this code; the code is burned after OTP_MAX_ATTEMPTS
+    attempts = Column(Integer, default=0, nullable=False, server_default="0")
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="otp_tokens")

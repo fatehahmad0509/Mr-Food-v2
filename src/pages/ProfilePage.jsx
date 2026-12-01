@@ -117,6 +117,7 @@ function ChangeEmailModal({ onClose, refreshUser }) {
   const { t } = useTranslation()
   const [phase, setPhase] = useState('request')
   const [ne, setNe] = useState('')
+  const [pw, setPw] = useState('')
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -124,7 +125,7 @@ function ChangeEmailModal({ onClose, refreshUser }) {
   const request = async () => {
     setError(''); setLoading(true)
     try {
-      await api.post('/user/change-email/request', { new_email: ne })
+      await api.post('/user/change-email/request', { new_email: ne, password: pw })
       setPhase('verify')
     } catch (err) { setError(translateApiMessage(err.response?.data?.detail, t) || t('common.error')) }
     finally { setLoading(false) }
@@ -147,13 +148,17 @@ function ChangeEmailModal({ onClose, refreshUser }) {
             <label className="label">{t('profile.newEmail')}</label>
             <input className="input" type="email" value={ne} onChange={e => setNe(e.target.value)} placeholder={t('auth.placeholderEmail')} />
           </div>
-          <button className="btn" onClick={request} disabled={loading || !ne}>
+          <div className="form-group">
+            <label className="label">{t('profile.currentPassword')}</label>
+            <input className="input" type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder={t('auth.placeholderPassword')} maxLength={50} autoComplete="current-password" />
+          </div>
+          <button className="btn" onClick={request} disabled={loading || !ne || !pw}>
             {loading ? <Spinner /> : t('auth.sendCode')}
           </button>
         </>
       ) : (
         <>
-          <div className="msg success" style={{ marginBottom: 16 }}>{t('auth.otpSent')}</div>
+          <div className="msg success" style={{ marginBottom: 16 }}>{t('profile.otpSentNewEmail', { email: ne.trim() })}</div>
           <OtpInput value={otp} onChange={setOtp} label={t('auth.otpCode')} />
           <button className="btn" onClick={verify} disabled={loading || otp.length !== 6}>
             {loading ? <Spinner /> : t('auth.verify')}

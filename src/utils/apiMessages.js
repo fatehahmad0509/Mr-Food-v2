@@ -14,6 +14,8 @@ const STATIC_MAP = {
   'An error has occured, please try again.': 'api.errors.generic',
   'An error has occured, please try': 'api.errors.generic',
   'Expired or invalid token.': 'api.errors.invalidToken',
+  'Too many failed attempts. Please request a new code.': 'api.errors.otpAttemptsExceeded',
+  'Too many codes requested. Please try again later.': 'api.errors.otpRequestLimit',
   'Incorrect password.': 'api.errors.incorrectPassword',
   'Incorrect username or password.': 'api.errors.incorrectCredentials',
   'Invalid or expired code.': 'api.errors.invalidOtp',

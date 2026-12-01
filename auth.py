@@ -1,5 +1,6 @@
+import hashlib
 import os
-import uuid
+import secrets
 import logging
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
@@ -35,20 +36,32 @@ def get_password_hash(password: str) -> str:
 # ---------------------------------------------------------------------------
 # Session management
 # ---------------------------------------------------------------------------
+# The browser cookie holds a random token; the database only stores its SHA-256
+# hash (sessions.id). A leaked database or the admin "sessions" list therefore
+# can't be turned back into a working cookie. SHA-256 (not bcrypt) is enough
+# because the token is 256 bits of randomness, so it can't be brute-forced.
+
+def hash_session_token(token: str) -> str:
+    """Return the value stored in sessions.id for a cookie token."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
 
 def create_session(
     db: Session,
     user_id: int,
     request: Request,
 ) -> str:
-    """Create a new session record and return the session_id (UUID string)."""
-    session_id = str(uuid.uuid4())
+    """Create a new session record and return the RAW token for the cookie.
+
+    Only the hash of the token is written to the database.
+    """
+    token = secrets.token_urlsafe(32)
     expires_at = datetime.utcnow() + timedelta(days=SESSION_EXPIRE_DAYS)
     ip = request.client.host if request.client else None
     ua = request.headers.get("user-agent", "")[:512]
 
     session = models.Session(
-        id=session_id,
+        id=hash_session_token(token),
         user_id=user_id,
         expires_at=expires_at,
         ip_address=ip,
@@ -56,7 +69,7 @@ def create_session(
     )
     db.add(session)
     db.commit()
-    return session_id
+    return token
 
 
 def set_session_cookie(response: Response, session_id: str) -> None:
@@ -76,8 +89,11 @@ def clear_session_cookie(response: Response) -> None:
     response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="none", secure=IS_PRODUCTION)
 
 
-def delete_session(db: Session, session_id: str) -> None:
-    db.query(models.Session).filter(models.Session.id == session_id).delete()
+def delete_session(db: Session, token: str) -> None:
+    """Delete the session belonging to a raw cookie token."""
+    db.query(models.Session).filter(
+        models.Session.id == hash_session_token(token)
+    ).delete()
     db.commit()
 
 
@@ -91,11 +107,14 @@ def delete_all_user_sessions(db: Session, user_id: int) -> None:
 # ---------------------------------------------------------------------------
 
 def _resolve_session(
-    session_id: Optional[str],
+    session_token: Optional[str],
     db: Session,
 ) -> models.User:
-    """Core resolution — raises 401 if session is invalid/expired."""
-    if not session_id:
+    """Core resolution — raises 401 if session is invalid/expired.
+
+    `session_token` is the raw cookie value; it is hashed before the lookup.
+    """
+    if not session_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session not found. Please log in.",
@@ -105,7 +124,7 @@ def _resolve_session(
     session: Optional[models.Session] = (
         db.query(models.Session)
         .filter(
-            models.Session.id == session_id,
+            models.Session.id == hash_session_token(session_token),
             models.Session.expires_at > now,
         )
         .first()

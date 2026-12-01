@@ -233,6 +233,24 @@ def init_database() -> None:
             "ALTER TABLE otp_tokens "
             "ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0"
         ))
+
+        # Sessions: sessions.id now stores SHA-256(cookie token) (64 hex chars)
+        # instead of the raw token. Widen the column, then hash the rows that still
+        # hold a raw token. Hashing (instead of deleting) keeps everyone logged in:
+        # their existing cookie hashes to the new id. Both steps are idempotent.
+        id_len = conn.execute(text(
+            "SELECT character_maximum_length FROM information_schema.columns "
+            "WHERE table_name = 'sessions' AND column_name = 'id'"
+        )).scalar()
+        if id_len is not None and id_len < 64:
+            conn.execute(text("ALTER TABLE sessions ALTER COLUMN id TYPE VARCHAR(64)"))
+        hashed = conn.execute(text(
+            "UPDATE sessions "
+            "SET id = encode(sha256(convert_to(id, 'UTF8')), 'hex') "
+            "WHERE length(id) <> 64"
+        )).rowcount
+        if hashed:
+            logger.info("Hashed %d existing session token(s).", hashed)
     logger.info("Database schema ready.")
 
 

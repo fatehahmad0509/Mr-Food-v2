@@ -122,6 +122,92 @@ def _strip_base64_prefix(image_data: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# AI output normalisation
+# ---------------------------------------------------------------------------
+# The model is asked for an exact JSON shape, but nothing guarantees it: it may
+# return numbers instead of strings ("protein": 25), objects instead of strings
+# in a list ({"item": "Rice", "amount": "200 g"}), or over-long values. Anything
+# that reaches the DB or a response model goes through these helpers first, so
+# an unexpected shape can never cause a 500 or a broken history page.
+
+def _format_number(value) -> str:
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value)
+
+
+def to_text(value, max_len: int) -> Optional[str]:
+    """Coerce any JSON value into a trimmed string (or None when empty)."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, dict):
+        value = " ".join(t for t in (to_text(v, max_len) for v in value.values()) if t)
+    elif isinstance(value, list):
+        value = " ".join(t for t in (to_text(v, max_len) for v in value) if t)
+    elif isinstance(value, (int, float)):
+        value = _format_number(value)
+    text = str(value).strip()[:max_len]
+    return text or None
+
+
+def to_text_list(value, max_items: int = 60, max_len: int = 500) -> list:
+    """Coerce any JSON value into a list of non-empty strings."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        items = value.splitlines()
+    elif isinstance(value, list):
+        items = value
+    else:
+        items = [value]
+    result = [t for t in (to_text(item, max_len) for item in items) if t]
+    return result[:max_items]
+
+
+def _with_unit(value, unit: str, max_len: int = 64) -> Optional[str]:
+    """Numbers get a unit appended (25 -> '25g'); strings are kept as they are."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return f"{_format_number(value)}{unit}"[:max_len]
+    return to_text(value, max_len)
+
+
+def normalize_recipe(data, fallback_name: str) -> Optional[dict]:
+    """Return a recipe dict that matches the DB columns / RecipeResponse, or None."""
+    if not isinstance(data, dict):
+        return None
+    ingredients = to_text_list(data.get("ingredients"))
+    steps = to_text_list(data.get("steps"), max_len=2000)
+    if not ingredients and not steps:
+        return None  # nothing usable -> treated as an AI failure (usage is refunded)
+    return {
+        "name": to_text(data.get("name"), 255) or fallback_name[:255],
+        "ingredients": ingredients,
+        "steps": steps,
+        "estimated_calories": _with_unit(data.get("estimated_calories"), " kcal"),
+    }
+
+
+def normalize_photo_result(data) -> Optional[dict]:
+    """Return a photo analysis dict whose values are all strings, or None."""
+    if not isinstance(data, dict):
+        return None
+    if data.get("error"):
+        return {"error": to_text(data.get("error"), 300) or "No food detected."}
+    result = {
+        "food_name": to_text(data.get("food_name"), 200),
+        "total_calories": _with_unit(data.get("total_calories"), " kcal"),
+        "protein": _with_unit(data.get("protein"), "g"),
+        "carbs": _with_unit(data.get("carbs"), "g"),
+        "fat": _with_unit(data.get("fat"), "g"),
+        "portion_size": to_text(data.get("portion_size"), 200),
+        "description": to_text(data.get("description"), 2000),
+    }
+    if not result["food_name"] and not result["total_calories"]:
+        return None  # nothing usable -> treated as an AI failure (usage is refunded)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Recipe generation
 # ---------------------------------------------------------------------------
 
@@ -189,7 +275,10 @@ You MUST write the ENTIRE recipe in {language_name}, regardless of the language 
         )
 
         text = response.choices[0].message.content
-        return json.loads(text.strip())
+        recipe = normalize_recipe(json.loads(text.strip()), food_name)
+        if recipe is None:
+            logger.error("Groq recipe generation returned an unusable JSON shape.")
+        return recipe
 
     except Exception as exc:
         logger.error("Groq recipe generation error: %s", exc)
@@ -306,7 +395,10 @@ RULES:
         )
 
         text = response.choices[0].message.content
-        return json.loads(text.strip())
+        result = normalize_photo_result(json.loads(text.strip()))
+        if result is None:
+            logger.error("Groq food photo analysis returned an unusable JSON shape.")
+        return result
 
     except Exception as exc:
         logger.error("Groq food photo analysis error: %s", exc)

@@ -5,7 +5,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
 from datetime import datetime
-import uuid as uuid_lib
 
 from database import Base
 
@@ -61,7 +60,9 @@ class Session(Base):
         Index("ix_sessions_expires_at", "expires_at"),
     )
 
-    id = Column(String(36), primary_key=True, default=lambda: str(uuid_lib.uuid4()))
+    # SHA-256 hex of the cookie token (see auth.hash_session_token). No default on
+    # purpose: a session row must always be created through auth.create_session().
+    id = Column(String(64), primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     expires_at = Column(DateTime, nullable=False)

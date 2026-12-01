@@ -145,12 +145,14 @@ def get_history(request: Request, auth_data=Depends(auth.get_current_user_with_d
         .all()
     )
 
+    # Normalise again on read: rows saved before AI output was validated may hold
+    # objects/numbers in these lists, and one such row must not break the whole page.
     result = [
         schemas.RecipeResponse(
             id=r.id,
             name=r.name,
-            ingredients=r.ingredients or [],
-            steps=r.steps or [],
+            ingredients=ai.to_text_list(r.ingredients),
+            steps=ai.to_text_list(r.steps, max_len=2000),
             calories=r.calories,
             is_diet=r.is_diet,
             created_at=r.created_at,

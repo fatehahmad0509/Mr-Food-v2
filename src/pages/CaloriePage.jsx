@@ -268,7 +268,9 @@ export default function CaloriePage() {
               { label: t('calorie.bmr'),    icon: 'ph-heartbeat',         value: bmr,    set: setBmr,    ph: '1800' },
               { label: t('calorie.active'), icon: 'ph-person-simple-run', value: active, set: setActive, ph: '300'  },
             ].map(f => (
-              <div key={f.label}>
+              /* Bottom-aligned column: if one label wraps to two lines (e.g. long
+                 translations), both inputs still sit on the same line */
+              <div key={f.label} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                 <label className="label" style={{ fontSize: 12 }}>{f.label} ({t('common.kcal')})</label>
                 <div className="input-wrap">
                   <i className={`ph ${f.icon} icon-left`} />

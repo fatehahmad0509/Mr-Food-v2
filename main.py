@@ -45,6 +45,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 import database
 import models
+from body_limit import BodySizeLimitMiddleware
 from routers import (
     admin,
     calorie,
@@ -203,6 +204,18 @@ class OriginCheckMiddleware(BaseHTTPMiddleware):
 # Added before CORSMiddleware so CORS stays the outer layer (preflight
 # OPTIONS requests are answered by CORS and never reach this check).
 app.add_middleware(OriginCheckMiddleware)
+
+# ---------------------------------------------------------------------------
+# Request body size limit
+# ---------------------------------------------------------------------------
+# The largest legitimate request is a food photo: the frontend compresses it to
+# at most ~4 MB of base64 (schemas._MAX_IMAGE_B64_LEN). 5 MB leaves room for the
+# JSON wrapper. Raise this together with the photo limits if those ever grow.
+# Added right before CORSMiddleware so CORS stays outside it and the 413 answer
+# still carries CORS headers (the frontend can read the error).
+
+MAX_BODY_BYTES = int(os.environ.get("MAX_BODY_BYTES", str(5 * 1024 * 1024)))
+app.add_middleware(BodySizeLimitMiddleware, max_bytes=MAX_BODY_BYTES)
 
 app.add_middleware(
     CORSMiddleware,

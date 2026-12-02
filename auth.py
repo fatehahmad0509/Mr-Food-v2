@@ -18,7 +18,6 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "mrfood_session")
 SESSION_EXPIRE_DAYS = int(os.environ.get("SESSION_EXPIRE_DAYS", "7"))
-IS_PRODUCTION = os.environ.get("ENVIRONMENT", "production").lower() == "production"
 
 
 # ---------------------------------------------------------------------------
@@ -73,20 +72,26 @@ def create_session(
 
 
 def set_session_cookie(response: Response, session_id: str) -> None:
-    """Attach the HttpOnly session cookie to a response."""
+    """Attach the HttpOnly session cookie to a response.
+
+    SameSite=Lax: the frontend proxies /api/* to this backend through a rewrite on its
+    own domain, so the browser treats every API call as same-site (first-party) and
+    the cookie is stored for the frontend domain. If the frontend ever calls the
+    backend URL directly (cross-site), Lax cookies are not sent and login breaks.
+    """
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_id,
         max_age=SESSION_EXPIRE_DAYS * 86400,
         httponly=True,
         samesite="lax",
-        secure=IS_PRODUCTION,
+        secure=True,
         path="/",
     )
 
 
 def clear_session_cookie(response: Response) -> None:
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=IS_PRODUCTION)
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=True)
 
 
 def delete_session(db: Session, token: str) -> None:

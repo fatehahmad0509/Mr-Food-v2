@@ -165,11 +165,11 @@ ALLOWED_ORIGINS = os.environ.get(
 # ---------------------------------------------------------------------------
 # CSRF protection: Origin check for state-changing requests
 # ---------------------------------------------------------------------------
-# The session cookie must be SameSite=None (frontend and backend live on
-# different domains), so the browser also attaches it to requests started by
-# other sites. Browsers always send an Origin header on cross-site POST / PUT /
-# PATCH / DELETE requests and a page cannot fake it, so rejecting unknown
-# origins here blocks CSRF without touching the cookie settings.
+# The session cookie is SameSite=Lax (the frontend reaches this API through a
+# rewrite on its own domain), which already blocks most CSRF. This check is a
+# second layer: browsers always send an Origin header on cross-site POST / PUT /
+# PATCH / DELETE requests and a page cannot fake it, so unknown origins are
+# rejected here as well.
 #
 # Requests without an Origin header (curl, Postman, server-to-server) are let
 # through: CSRF only works through a victim's browser, which always sends it.

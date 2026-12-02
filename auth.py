@@ -79,14 +79,14 @@ def set_session_cookie(response: Response, session_id: str) -> None:
         value=session_id,
         max_age=SESSION_EXPIRE_DAYS * 86400,
         httponly=True,
-        samesite="none",
+        samesite="lax",
         secure=IS_PRODUCTION,
         path="/",
     )
 
 
 def clear_session_cookie(response: Response) -> None:
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="none", secure=IS_PRODUCTION)
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=IS_PRODUCTION)
 
 
 def delete_session(db: Session, token: str) -> None:

@@ -22,7 +22,7 @@ function loadMeals() {
     if (!raw) return []
     const { date, meals } = JSON.parse(raw)
     if (date !== getTodayKey()) {
-      localStorage.removeItem(STORAGE_KEY)   // yeni gün → sil
+      localStorage.removeItem(STORAGE_KEY)   // new day → clear
       return []
     }
     return meals || []
@@ -124,7 +124,7 @@ export default function CaloriePage() {
           <p>{t('calorie.subtitle')}</p>
         </div>
 
-        {/* ── GÜNLÜK ÖĞÜN TRACKER (local) ─────────────────────────────── */}
+        {/* ── DAILY MEAL TRACKER (local) ──────────────────────────────── */}
         <div className="card" style={{ marginBottom: 16 }}>
 
           {/* header */}
@@ -245,7 +245,7 @@ export default function CaloriePage() {
           )}
         </div>
 
-        {/* ChefBot ipucu */}
+        {/* ChefBot tip */}
         <div className="card" style={{ marginBottom: 16, border: '1.5px solid var(--primary)', background: 'var(--primary-dim)', padding: '14px 16px' }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <i className="ph ph-robot" style={{ fontSize: 24, color: 'var(--primary)', flexShrink: 0, marginTop: 2 }} />
@@ -256,7 +256,7 @@ export default function CaloriePage() {
           </div>
         </div>
 
-        {/* ── GÜNLÜK DEĞERLER (backend kaydı) ─────────────────────────── */}
+        {/* ── DAILY VALUES (saved to backend) ─────────────────────────── */}
         <div className="card" style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
             <i className="ph ph-calculator" style={{ fontSize: 20, color: 'var(--primary)' }} />
@@ -306,7 +306,7 @@ export default function CaloriePage() {
             : <><i className="ph ph-floppy-disk" style={{ fontSize: 18 }} />{t('calorie.save')}</>}
         </button>
 
-        {/* ── GEÇMİŞ ──────────────────────────────────────────────────── */}
+        {/* ── HISTORY ─────────────────────────────────────────────────── */}
         <div style={{ marginTop: 24 }}>
           <div className="section-title"><span>{t('calorie.log')}</span></div>
           {loadingLogs ? (

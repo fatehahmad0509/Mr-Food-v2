@@ -27,7 +27,7 @@ export default function LoginPage() {
 
   const currentLang = LANGS.find(l => l.code === i18n.resolvedLanguage) || LANGS[0]
 
-  // dil dropdown
+  // language dropdown
   const [langOpen, setLangOpen] = useState(false)
 
   const changeLang = (code) => {
@@ -51,7 +51,7 @@ export default function LoginPage() {
   const [newPass,     setNewPass]     = useState('')
   const [resetDone,   setResetDone]   = useState(false)
 
-  // verify (doğrulanmamış hesap)
+  // verify (unverified account)
   const [verifyFlow,    setVerifyFlow]    = useState('idle') // 'idle'|'prompt'|'verify'
   const [verifyEmail,   setVerifyEmail]   = useState('')
   const [verifyCode,    setVerifyCode]    = useState('')
@@ -132,7 +132,7 @@ export default function LoginPage() {
   return (
     <div className="scroll-area" style={{ minHeight: '100dvh', background: 'var(--bg)', position: 'relative' }}>
 
-      {/* ── Dil butonu — sağ üst, her zaman görünür ── */}
+      {/* ── Language button — top right, always visible ── */}
       <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 1000 }}>
         <button
           onClick={() => setLangOpen(o => !o)}
@@ -190,7 +190,7 @@ export default function LoginPage() {
           )}
         </AnimatePresence>
 
-        {/* Dışarı tıklayınca kapat */}
+        {/* Close when clicking outside */}
         {langOpen && (
           <div
             style={{ position: 'fixed', inset: 0, zIndex: -1 }}

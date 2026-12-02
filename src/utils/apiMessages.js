@@ -20,6 +20,7 @@ const STATIC_MAP = {
   'Incorrect username or password.': 'api.errors.incorrectCredentials',
   'Invalid or expired code.': 'api.errors.invalidOtp',
   'Invalid request.': 'api.errors.invalidRequest',
+  'Request body is too large.': 'caloriePhoto.fileTooLarge',
   'No food detected in the image. Please upload a clear food photo.': 'api.errors.noFoodDetected',
   'No registered email address found.': 'api.errors.noEmailFound',
   'No suitable meal record found.': 'api.errors.noMealFound',

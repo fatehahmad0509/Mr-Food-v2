@@ -8,7 +8,10 @@ import { formatDate, getLang } from '../utils/format'
 import { useAuth } from '../context/AuthContext'
 
 // ─── local meal tracker helpers ─────────────────────────────────────────────
-const STORAGE_KEY = 'mrfood_daily_meals'
+// Today's meals are kept in localStorage, one key per user, so switching
+// accounts on the same device never shows another account's meals.
+const STORAGE_PREFIX = 'mrfood_daily_meals_'
+const LEGACY_STORAGE_KEY = 'mrfood_daily_meals'   // old shared key (all users)
 
 function getTodayKey() {
   // YYYY-MM-DD in local time
@@ -16,21 +19,38 @@ function getTodayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function loadMeals() {
+const storageKey = (userId) => `${STORAGE_PREFIX}${userId}`
+
+// Drop the old shared key (its owner is unknown) and any user's list from a
+// previous day, so stale entries do not pile up on shared devices.
+function cleanupStoredMeals() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const { date, meals } = JSON.parse(raw)
-    if (date !== getTodayKey()) {
-      localStorage.removeItem(STORAGE_KEY)   // new day → clear
-      return []
+    localStorage.removeItem(LEGACY_STORAGE_KEY)
+    const today = getTodayKey()
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (!key?.startsWith(STORAGE_PREFIX)) continue
+      let date
+      try { date = JSON.parse(localStorage.getItem(key))?.date } catch {}
+      if (date !== today) localStorage.removeItem(key)
     }
+  } catch {}
+}
+
+function loadMeals(userId) {
+  cleanupStoredMeals()
+  if (userId == null) return []
+  try {
+    const raw = localStorage.getItem(storageKey(userId))
+    if (!raw) return []
+    const { meals } = JSON.parse(raw)   // other days were removed above
     return meals || []
   } catch { return [] }
 }
 
-function saveMeals(meals) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: getTodayKey(), meals }))
+function saveMeals(userId, meals) {
+  if (userId == null) return
+  localStorage.setItem(storageKey(userId), JSON.stringify({ date: getTodayKey(), meals }))
 }
 
 // ─── component ───────────────────────────────────────────────────────────────
@@ -43,7 +63,7 @@ export default function CaloriePage() {
   const dailyGoal = user?.daily_calorie_goal || 2000
 
   // ── local meal state ──
-  const [meals, setMeals]       = useState(loadMeals)
+  const [meals, setMeals]       = useState(() => loadMeals(user?.id))
   const [kcalInput, setKcal]    = useState('')
   const [nameInput, setName]    = useState('')
   const kcalRef = useRef(null)
@@ -59,7 +79,7 @@ export default function CaloriePage() {
     const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
     const updated = [...meals, { id: Date.now(), kcal: k, name: nameInput.trim() || '—', time }]
     setMeals(updated)
-    saveMeals(updated)
+    saveMeals(user?.id, updated)
     setKcal(''); setName('')
     kcalRef.current?.focus()
   }
@@ -67,7 +87,7 @@ export default function CaloriePage() {
   const deleteMeal = (id) => {
     const updated = meals.filter(m => m.id !== id)
     setMeals(updated)
-    saveMeals(updated)
+    saveMeals(user?.id, updated)
   }
 
   // ── backend log state ──

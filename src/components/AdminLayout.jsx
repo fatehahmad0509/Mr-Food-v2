@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -7,6 +7,14 @@ import { showToast } from './Toast'
 import api from '../api/client'
 import { translateApiMessage } from '../utils/apiMessages'
 import { formatDate, getLang } from '../utils/format'
+
+// Language names are intentionally written in their own language
+const LANGS = [
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+  { code: 'az', label: 'Azərbaycan', flag: '🇦🇿' },
+]
 
 export default function AdminLayout() {
   const { t, i18n } = useTranslation()
@@ -20,6 +28,14 @@ export default function AdminLayout() {
   const [promo, setPromo] = useState({ code: '', reward_type: 'xp', reward_value: 100, remaining_uses: 1 })
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
+  const [langOpen, setLangOpen] = useState(false)
+  const currentLang = LANGS.find(l => l.code === i18n.resolvedLanguage) || LANGS[0]
+
+  const changeLang = (code) => {
+    i18n.changeLanguage(code)
+    localStorage.setItem('mrfood_lang', code)
+    setLangOpen(false)
+  }
 
   useEffect(() => {
     if (tab === 'stats') loadStats()
@@ -102,6 +118,40 @@ export default function AdminLayout() {
             <div style={{ fontSize: 12, color: 'var(--text2)' }}>@{user?.username}</div>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
+            {/* Language switcher */}
+            <div style={{ position: 'relative' }}>
+              {langOpen && (
+                <div style={{ position: 'fixed', inset: 0, zIndex: 1 }} onClick={() => setLangOpen(false)} />
+              )}
+              <button onClick={() => setLangOpen(o => !o)} aria-haspopup="listbox" aria-expanded={langOpen}
+                style={{ position: 'relative', zIndex: 2, height: '100%', display: 'flex', alignItems: 'center', gap: 6, background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 10px', cursor: 'pointer', color: 'var(--text)', fontSize: 13, fontWeight: 600, fontFamily: 'inherit' }}>
+                <span style={{ fontSize: 16, lineHeight: 1 }}>{currentLang.flag}</span>
+                <span>{currentLang.code.toUpperCase()}</span>
+                <i className={`ph ph-caret-${langOpen ? 'up' : 'down'}`} style={{ fontSize: 12, opacity: 0.6 }} />
+              </button>
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.div role="listbox"
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                    transition={{ duration: 0.15 }}
+                    style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 2, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,.18)', minWidth: 160 }}>
+                    {LANGS.map(l => {
+                      const active = l.code === currentLang.code
+                      return (
+                        <button key={l.code} role="option" aria-selected={active} onClick={() => changeLang(l.code)}
+                          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', border: 'none', cursor: 'pointer', background: active ? 'var(--primary-dim)' : 'transparent', color: active ? 'var(--primary)' : 'var(--text)', fontWeight: active ? 700 : 400, fontSize: 14, fontFamily: 'inherit', textAlign: 'left' }}>
+                          <span style={{ fontSize: 18 }}>{l.flag}</span>
+                          <span>{l.label}</span>
+                          {active && <i className="ph ph-check" style={{ marginLeft: 'auto', fontSize: 15 }} />}
+                        </button>
+                      )
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             <button onClick={toggle} style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', cursor: 'pointer', color: 'var(--text)' }}>
               <i className={`ph ${theme === 'dark' ? 'ph-sun' : 'ph-moon'}`} style={{ fontSize: 16 }} />
             </button>

@@ -149,10 +149,18 @@ def update_user_role(
     update: schemas.AdminRoleUpdate,
     admin_and_db=Depends(get_admin_and_db),
 ):
-    _, db = admin_and_db
+    admin_user, db = admin_and_db
+    # Same rules as delete / ban: an admin can't lock themselves out, and another
+    # admin can't be demoted (demoting first would also bypass the delete / ban
+    # protection for admins). Admin roles are only changed in the database.
+    if admin_user.id == user_id:
+        raise HTTPException(status_code=400, detail="You can't change your own role.")
+
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found.")
+    if user.role == "admin" and update.role != "admin":
+        raise HTTPException(status_code=400, detail="Admin user's role can't be changed.")
 
     old_role = user.role
     user.role = update.role

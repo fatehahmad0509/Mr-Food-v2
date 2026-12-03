@@ -79,7 +79,7 @@ The dev server runs at http://localhost:3000.
 
 ## Backend URL
 
-The backend URL is set with the `VITE_BACKEND_URL` environment variable. If it is not set, `https://mr-food-v2.onrender.com` is used.
+The backend URL is set with the `VITE_BACKEND_URL` environment variable. If it is not set, requests go to `/api` on the same origin: in development the Vite dev server proxies them to `http://localhost:8000`, in production your hosting must rewrite `/api/*` to the backend.
 
 To work with a local backend, create a `.env` file in the project root:
 

@@ -1,6 +1,8 @@
 import axios from 'axios'
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://mr-food-v2.onrender.com'
+// Set VITE_BACKEND_URL at build time. If it is empty, requests go to /api on the
+// same origin (served by a hosting rewrite in production, or the Vite dev proxy).
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/+$/, '')
 
 const api = axios.create({
   baseURL: `${BACKEND_URL}/api`,

@@ -138,7 +138,7 @@ export default function LoginPage() {
           onClick={() => setLangOpen(o => !o)}
           style={{
             display: 'flex', alignItems: 'center', gap: 6,
-            background: 'var(--card)', border: '1.5px solid var(--border)',
+            background: 'var(--surface)', border: '1.5px solid var(--border)',
             borderRadius: 999, padding: '6px 12px',
             fontSize: 13, fontWeight: 600, color: 'var(--text)',
             cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,.12)',
@@ -159,7 +159,7 @@ export default function LoginPage() {
               transition={{ duration: 0.15 }}
               style={{
                 position: 'absolute', top: 'calc(100% + 8px)', right: 0,
-                background: 'var(--card)', border: '1.5px solid var(--border)',
+                background: 'var(--surface)', border: '1.5px solid var(--border)',
                 borderRadius: 14, overflow: 'hidden',
                 boxShadow: '0 8px 24px rgba(0,0,0,.18)', minWidth: 160,
               }}
@@ -176,7 +176,7 @@ export default function LoginPage() {
                     fontWeight: l.code === currentLang.code ? 700 : 400,
                     fontSize: 14, transition: 'background .15s',
                   }}
-                  onMouseEnter={e => { if (l.code !== currentLang.code) e.currentTarget.style.background = 'var(--hover)' }}
+                  onMouseEnter={e => { if (l.code !== currentLang.code) e.currentTarget.style.background = 'var(--surface2)' }}
                   onMouseLeave={e => { if (l.code !== currentLang.code) e.currentTarget.style.background = 'transparent' }}
                 >
                   <span style={{ fontSize: 20 }}>{l.flag}</span>

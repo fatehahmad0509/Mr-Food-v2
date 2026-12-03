@@ -298,6 +298,8 @@ def register_verify(
     _verify_otp_db(db, user.id, "register_verify", req.otp_code)
     user.is_verified = True
     db.commit()
+    # The cached top-30 does not know about the new account yet
+    rc.cache_delete(rc.LEADERBOARD_KEY)
 
     session_id = auth.create_session(db, user.id, request)
     auth.set_session_cookie(response, session_id)

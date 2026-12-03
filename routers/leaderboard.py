@@ -75,7 +75,10 @@ def get_leaderboard(request: Request, auth_data=Depends(auth.get_current_user_wi
         .scalar()
     )
 
-    in_top_30 = user_rank <= 30
+    # Decide from the list actually returned, not from the live rank: the top-30
+    # may come from the cache and be older than the rank. Otherwise a user ranked
+    # in the top 30 but missing from a stale cached list would show up nowhere.
+    in_top_30 = any(u.username == current_user.username for u in top_30_data)
 
     return schemas.LeaderboardResponse(
         top_30=top_30_data,

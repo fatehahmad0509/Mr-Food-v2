@@ -10,21 +10,23 @@ import { getLang, splitLastWord } from '../utils/format'
 
 export default function CreatePage() {
   const { t, i18n } = useTranslation()
-  const { user, refreshUser } = useAuth()
+  const { refreshUser } = useAuth()
   const [foodName, setFoodName] = useState('')
   const [isDiet, setIsDiet] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [recipe, setRecipe] = useState(null)
-  const [limit, setLimit] = useState({ used: 0, limit: 2 })
+  const [limit, setLimit] = useState({ used: 0, limit: null })
 
-  const dailyLimit = user?.role === 'plus' ? 20 : 2
+  // Daily limit as reported by the backend (null until loaded; the backend enforces it anyway)
+  const dailyLimit = limit.limit
+  const atLimit = dailyLimit != null && limit.used >= dailyLimit
 
   useEffect(() => {
     api.get('/recipe/limit').then(r => setLimit(r.data)).catch(() => {})
   }, [])
 
-  const pct = Math.min(100, (limit.used / dailyLimit) * 100)
+  const pct = dailyLimit ? Math.min(100, (limit.used / dailyLimit) * 100) : 0
   // Highlight the last word of the title, whatever the language is
   const [titleHead, titleTail] = splitLastWord(t('create.title'))
 
@@ -57,7 +59,7 @@ export default function CreatePage() {
         <div className="limit-card">
           <div className="limit-header">
             <span>{t('create.dailyUsage')}</span>
-            <span className="count">{limit.used} / {dailyLimit}</span>
+            <span className="count">{limit.used} / {dailyLimit ?? '–'}</span>
           </div>
           <div className="progress-bg"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
         </div>
@@ -88,7 +90,7 @@ export default function CreatePage() {
 
         {error && <div className="msg error">{error}</div>}
 
-        <button className="btn" onClick={handleGenerate} disabled={loading || !foodName.trim() || limit.used >= dailyLimit}>
+        <button className="btn" onClick={handleGenerate} disabled={loading || !foodName.trim() || atLimit}>
           {loading ? (
             <><span className="spinner" style={{ width: 18, height: 18 }} />{t('create.generating')}</>
           ) : (

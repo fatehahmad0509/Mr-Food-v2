@@ -44,11 +44,13 @@ export default function ChefBotPage() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [limit, setLimit] = useState({ used: 0, limit: 5 })
+  const [limit, setLimit] = useState({ used: 0, limit: null })
   const bottomRef = useRef()
   const inputRef = useRef()
 
-  const dailyLimit = user?.role === 'plus' ? 50 : 5
+  // Daily limit as reported by the backend (null until loaded; the backend enforces it anyway)
+  const dailyLimit = limit.limit
+  const atLimit = dailyLimit != null && limit.used >= dailyLimit
 
   useEffect(() => {
     api.get('/chefbot/limit').then(r => setLimit(r.data)).catch(() => {})
@@ -61,7 +63,7 @@ export default function ChefBotPage() {
   const send = async () => {
     const text = input.trim()
     if (!text || loading) return
-    if (limit.used >= dailyLimit) { showToast(t('chefbot.limitReached'), 'error'); return }
+    if (atLimit) { showToast(t('chefbot.limitReached'), 'error'); return }
 
     const newMessages = [...messages, { role: 'user', content: text }]
     setMessages(newMessages)
@@ -81,8 +83,7 @@ export default function ChefBotPage() {
     }
   }
 
-  const pct = Math.min(100, (limit.used / dailyLimit) * 100)
-  const atLimit = limit.used >= dailyLimit
+  const pct = dailyLimit ? Math.min(100, (limit.used / dailyLimit) * 100) : 0
 
   return (
     /* The bottom navigation bar (~64px) is subtracted so the input stays visible */
@@ -101,7 +102,7 @@ export default function ChefBotPage() {
             <p style={{ fontSize: 11, color: 'var(--text2)' }}>{t('chefbot.subtitle')}</p>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 4 }}>{limit.used}/{dailyLimit}</div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 4 }}>{limit.used}/{dailyLimit ?? '–'}</div>
             <div className="progress-bg" style={{ width: 80 }}><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
           </div>
         </div>

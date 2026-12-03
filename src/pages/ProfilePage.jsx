@@ -57,8 +57,10 @@ function OtpInput({ value, onChange, label }) {
   )
 }
 
-function ChangePasswordModal({ onClose }) {
+function ChangePasswordModal() {
   const { t } = useTranslation()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
   const [phase, setPhase] = useState('request')
   const [cur, setCur] = useState('')
   const [np, setNp] = useState('')
@@ -78,7 +80,11 @@ function ChangePasswordModal({ onClose }) {
     setError(''); setLoading(true)
     try {
       await api.post('/user/change-password/verify', { otp_code: otp, new_password: np })
-      showToast(t('common.success')); onClose()
+      // The backend ended every session of this account (this one too), so log out
+      // locally right away and send the user to the login page with the new password.
+      await logout()
+      showToast(t('api.success.passwordUpdatedLogin'))
+      navigate('/login', { replace: true })
     } catch (err) { setError(translateApiMessage(err.response?.data?.detail, t) || t('common.error')) }
     finally { setLoading(false) }
   }
@@ -417,7 +423,7 @@ export default function ProfilePage() {
         </Modal>
 
         <Modal open={modal === 'password'} onClose={close} title={t('profile.changePassword')}>
-          <ChangePasswordModal onClose={close} />
+          <ChangePasswordModal />
         </Modal>
 
         <Modal open={modal === 'email'} onClose={close} title={t('profile.changeEmail')}>

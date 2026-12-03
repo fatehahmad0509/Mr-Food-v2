@@ -20,17 +20,18 @@ export default function HomePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [lastRecipe, setLastRecipe] = useState(null)
-  const [limit, setLimit] = useState({ used: 0, limit: 2 })
+  const [limit, setLimit] = useState({ used: 0, limit: null })
 
   useEffect(() => {
     api.get('/recipe/history').then(r => setLastRecipe(r.data?.[0] || null)).catch(() => {})
     api.get('/recipe/limit').then(r => setLimit(r.data)).catch(() => {})
   }, [])
 
-  const dailyLimit = user?.role === 'plus' ? 20 : 2
+  // Daily limit as reported by the backend (null until loaded; the backend enforces it anyway)
+  const dailyLimit = limit.limit
   // Highlight the last word of the question, whatever the language is
   const [questionHead, questionTail] = splitLastWord(t('home.question'))
-  const pct = Math.min(100, (limit.used / dailyLimit) * 100)
+  const pct = dailyLimit ? Math.min(100, (limit.used / dailyLimit) * 100) : 0
 
   return (
     <div className="page">
@@ -56,7 +57,7 @@ export default function HomePage() {
         <div className="limit-card">
           <div className="limit-header">
             <span>{t('home.dailyLimit')}</span>
-            <span className="count">{limit.used} / {dailyLimit}</span>
+            <span className="count">{limit.used} / {dailyLimit ?? '–'}</span>
           </div>
           <div className="progress-bg"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
         </div>

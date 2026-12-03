@@ -304,7 +304,9 @@
       "promoEmpty": "Promosyon kodu boş olamaz.",
       "promoTooLong": "Promosyon kodu en fazla 10 karakter olabilir.",
       "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
-      "emailTooLong": "E-posta adresi en fazla 50 karakter olabilir."
+      "emailTooLong": "E-posta adresi en fazla 50 karakter olabilir.",
+      "cantChangeOwnRole": "Kendi rolünüzü değiştiremezsiniz.",
+      "adminRoleCantChange": "Admin kullanıcının rolü değiştirilemez."
     },
     "success": {
       "passwordUpdated": "Şifreniz başarıyla güncellendi.",

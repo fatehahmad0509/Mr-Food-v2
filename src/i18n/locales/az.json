@@ -304,7 +304,9 @@
       "promoEmpty": "Promo kod boş ola bilməz.",
       "promoTooLong": "Promo kod ən çox 10 simvol ola bilər.",
       "invalidEmail": "Zəhmət olmasa, düzgün e-poçt ünvanı daxil edin.",
-      "emailTooLong": "E-poçt ünvanı ən çox 50 simvol ola bilər."
+      "emailTooLong": "E-poçt ünvanı ən çox 50 simvol ola bilər.",
+      "cantChangeOwnRole": "Öz rolunuzu dəyişə bilməzsiniz.",
+      "adminRoleCantChange": "Admin istifadəçinin rolu dəyişdirilə bilməz."
     },
     "success": {
       "passwordUpdated": "Şifrəniz uğurla yeniləndi.",

@@ -304,7 +304,9 @@
       "promoEmpty": "Promo code cannot be empty.",
       "promoTooLong": "Promo code must be at most 10 characters long.",
       "invalidEmail": "Please enter a valid email address.",
-      "emailTooLong": "Email address must be at most 50 characters long."
+      "emailTooLong": "Email address must be at most 50 characters long.",
+      "cantChangeOwnRole": "You can't change your own role.",
+      "adminRoleCantChange": "Admin user's role can't be changed."
     },
     "success": {
       "passwordUpdated": "Password updated successfully.",

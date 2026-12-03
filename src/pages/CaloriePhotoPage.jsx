@@ -9,22 +9,24 @@ import { getLang } from '../utils/format'
 
 export default function CaloriePhotoPage() {
   const { t, i18n } = useTranslation()
-  const { user, refreshUser } = useAuth()
+  const { refreshUser } = useAuth()
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
   const [details, setDetails] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
-  const [limit, setLimit] = useState({ used: 0, limit: 1 })
+  const [limit, setLimit] = useState({ used: 0, limit: null })
   const fileRef = useRef()
 
-  const dailyLimit = user?.role === 'plus' ? 10 : 1
+  // Daily limit as reported by the backend (null until loaded; the backend enforces it anyway)
+  const dailyLimit = limit.limit
+  const atLimit = dailyLimit != null && limit.used >= dailyLimit
 
   useEffect(() => {
     api.get('/calorie-photo/limit').then(r => setLimit(r.data)).catch(() => {})
   }, [])
 
-  const pct = Math.min(100, (limit.used / dailyLimit) * 100)
+  const pct = dailyLimit ? Math.min(100, (limit.used / dailyLimit) * 100) : 0
 
   // Backend accepts at most 4 MB of base64 text. Phone photos are usually bigger, so the
   // image is scaled down and re-encoded as JPEG here before it is sent.
@@ -109,7 +111,7 @@ export default function CaloriePhotoPage() {
         <div className="limit-card">
           <div className="limit-header">
             <span>{t('caloriePhoto.dailyLimit')}</span>
-            <span className="count">{limit.used} / {dailyLimit}</span>
+            <span className="count">{limit.used} / {dailyLimit ?? '–'}</span>
           </div>
           <div className="progress-bg"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
         </div>
@@ -141,7 +143,7 @@ export default function CaloriePhotoPage() {
           <input className="input" value={details} onChange={e => setDetails(e.target.value)} placeholder={t('caloriePhoto.detailsPlaceholder')} maxLength={500} />
         </div>
 
-        <button className="btn" onClick={handleAnalyze} disabled={loading || !image || limit.used >= dailyLimit}>
+        <button className="btn" onClick={handleAnalyze} disabled={loading || !image || atLimit}>
           {loading ? (
             <><span className="spinner" style={{ width: 18, height: 18 }} />{t('caloriePhoto.analyzing')}</>
           ) : (

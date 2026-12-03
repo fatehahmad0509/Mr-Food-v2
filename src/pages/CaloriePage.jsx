@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext'
 // ─── local meal tracker helpers ─────────────────────────────────────────────
 // Today's meals are kept in localStorage, one key per user, so switching
 // accounts on the same device never shows another account's meals.
+// Keyed by username: /api/user/me does not return the user id, and usernames
+// are unique (after a username change, that day's list starts empty).
 const STORAGE_PREFIX = 'mrfood_daily_meals_'
 const LEGACY_STORAGE_KEY = 'mrfood_daily_meals'   // old shared key (all users)
 
@@ -19,7 +21,7 @@ function getTodayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-const storageKey = (userId) => `${STORAGE_PREFIX}${userId}`
+const storageKey = (username) => `${STORAGE_PREFIX}${username.toLowerCase()}`
 
 // Drop the old shared key (its owner is unknown) and any user's list from a
 // previous day, so stale entries do not pile up on shared devices.
@@ -37,20 +39,20 @@ function cleanupStoredMeals() {
   } catch {}
 }
 
-function loadMeals(userId) {
+function loadMeals(username) {
   cleanupStoredMeals()
-  if (userId == null) return []
+  if (!username) return []
   try {
-    const raw = localStorage.getItem(storageKey(userId))
+    const raw = localStorage.getItem(storageKey(username))
     if (!raw) return []
     const { meals } = JSON.parse(raw)   // other days were removed above
     return meals || []
   } catch { return [] }
 }
 
-function saveMeals(userId, meals) {
-  if (userId == null) return
-  localStorage.setItem(storageKey(userId), JSON.stringify({ date: getTodayKey(), meals }))
+function saveMeals(username, meals) {
+  if (!username) return
+  localStorage.setItem(storageKey(username), JSON.stringify({ date: getTodayKey(), meals }))
 }
 
 // ─── component ───────────────────────────────────────────────────────────────
@@ -63,7 +65,7 @@ export default function CaloriePage() {
   const dailyGoal = user?.daily_calorie_goal || 2000
 
   // ── local meal state ──
-  const [meals, setMeals]       = useState(() => loadMeals(user?.id))
+  const [meals, setMeals]       = useState(() => loadMeals(user?.username))
   const [kcalInput, setKcal]    = useState('')
   const [nameInput, setName]    = useState('')
   const kcalRef = useRef(null)
@@ -79,7 +81,7 @@ export default function CaloriePage() {
     const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
     const updated = [...meals, { id: Date.now(), kcal: k, name: nameInput.trim() || '—', time }]
     setMeals(updated)
-    saveMeals(user?.id, updated)
+    saveMeals(user?.username, updated)
     setKcal(''); setName('')
     kcalRef.current?.focus()
   }
@@ -87,7 +89,7 @@ export default function CaloriePage() {
   const deleteMeal = (id) => {
     const updated = meals.filter(m => m.id !== id)
     setMeals(updated)
-    saveMeals(user?.id, updated)
+    saveMeals(user?.username, updated)
   }
 
   // ── backend log state ──

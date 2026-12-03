@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useAuth } from '../context/AuthContext'
 import { showToast } from '../components/Toast'
 import api from '../api/client'
 import { translateApiMessage } from '../utils/apiMessages'
@@ -21,23 +20,24 @@ async function getFoodsData() {
 
 export default function SuggestPage() {
   const { t } = useTranslation()
-  const { user } = useAuth()
   const [isDiet, setIsDiet] = useState(false)
   const [loading, setLoading] = useState(false)
   const [food, setFood] = useState(null)
   const [foodImage, setFoodImage] = useState(null)
-  const [limit, setLimit] = useState({ used: 0, limit: 2 })
+  const [limit, setLimit] = useState({ used: 0, limit: null })
 
-  const dailyLimit = user?.role === 'plus' ? 20 : 2
+  // Daily limit as reported by the backend (null until loaded; the backend enforces it anyway)
+  const dailyLimit = limit.limit
+  const atLimit = dailyLimit != null && limit.used >= dailyLimit
 
   useEffect(() => {
     api.get('/food-suggest/limit').then(r => setLimit(r.data)).catch(() => {})
   }, [])
 
-  const pct = Math.min(100, (limit.used / dailyLimit) * 100)
+  const pct = dailyLimit ? Math.min(100, (limit.used / dailyLimit) * 100) : 0
 
   const handleSuggest = async () => {
-    if (limit.used >= dailyLimit) { showToast(t('toasts.dailyLimitReached'), 'error'); return }
+    if (atLimit) { showToast(t('toasts.dailyLimitReached'), 'error'); return }
     setLoading(true)
     setFood(null)
     setFoodImage(null)
@@ -68,7 +68,7 @@ export default function SuggestPage() {
         <div className="limit-card">
           <div className="limit-header">
             <span>{t('suggest.dailyLimit')}</span>
-            <span className="count">{limit.used} / {dailyLimit}</span>
+            <span className="count">{limit.used} / {dailyLimit ?? '–'}</span>
           </div>
           <div className="progress-bg"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
         </div>
@@ -84,7 +84,7 @@ export default function SuggestPage() {
           </label>
         </div>
 
-        <button className="btn" onClick={handleSuggest} disabled={loading || limit.used >= dailyLimit}>
+        <button className="btn" onClick={handleSuggest} disabled={loading || atLimit}>
           {loading ? (
             <><span className="spinner" style={{ width: 18, height: 18 }} />{t('suggest.searching')}</>
           ) : (

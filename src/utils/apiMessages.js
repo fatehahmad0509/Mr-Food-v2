@@ -40,6 +40,8 @@ const STATIC_MAP = {
   'Username is already taken.': 'api.errors.usernameTaken',
   "You can't ban yourself.": 'api.errors.cantBanSelf',
   "You can't delete your own account.": 'api.errors.cantDeleteSelf',
+  "You can't change your own role.": 'api.errors.cantChangeOwnRole',
+  "Admin user's role can't be changed.": 'api.errors.adminRoleCantChange',
   'You do not have permission for this action.': 'api.errors.noPermission',
   'You must have a registered email address to change your password.': 'api.errors.needEmailForPassword',
   'Your account has been blocked. Please contact the support team.': 'api.errors.accountBanned',

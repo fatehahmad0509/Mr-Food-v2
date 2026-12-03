@@ -229,8 +229,10 @@ export default function AdminLayout() {
                         <td style={{ padding: '10px 12px', fontWeight: 600 }}>{u.username}</td>
                         <td style={{ padding: '10px 12px', color: 'var(--text2)' }}>{u.email || '-'}</td>
                         <td style={{ padding: '10px 12px' }}>
+                          {/* Own role and other admins' roles can't be changed (backend rule) */}
                           <select value={u.role} onChange={e => changeRole(u.id, e.target.value)}
-                            style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit' }}>
+                            disabled={u.username === user?.username || u.role === 'admin'}
+                            style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', opacity: (u.username === user?.username || u.role === 'admin') ? 0.6 : 1 }}>
                             {['user', 'plus', 'admin'].map(role => (
                               <option key={role} value={role}>{t(`admin.roles.${role}`)}</option>
                             ))}

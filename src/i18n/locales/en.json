@@ -398,5 +398,55 @@
       "plus": "Plus",
       "admin": "Admin"
     }
+  },
+  "tour": {
+    "ariaLabel": "App tour",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "start": "Let's Go!",
+    "findIn": "In the menu:",
+    "slides": {
+      "welcome": {
+        "title": "Welcome! 👋",
+        "desc": "Mr.Food is your AI-powered personal kitchen assistant. Let us show you around."
+      },
+      "create": {
+        "title": "Create Recipes",
+        "desc": "Type the ingredients you have or the dish you're craving, and AI will prepare a recipe just for you in seconds."
+      },
+      "history": {
+        "title": "Recipe History",
+        "desc": "Every recipe you create is saved here, so you can come back to it any time."
+      },
+      "calorie": {
+        "title": "Calorie Tracking",
+        "desc": "Log the calories you take in and burn each day, and see how close you are to your goal."
+      },
+      "caloriePhoto": {
+        "title": "Calories from a Photo",
+        "desc": "Take a photo of your meal and let AI estimate how many calories it has."
+      },
+      "chefbot": {
+        "title": "ChefBot",
+        "desc": "Ask your AI assistant anything about cooking, nutrition and diet."
+      },
+      "suggest": {
+        "title": "Food Suggestions",
+        "desc": "Can't decide what to eat? Let us suggest a random dish."
+      },
+      "leaderboard": {
+        "title": "XP, Streaks & Leaderboard",
+        "desc": "Earn XP as you create recipes, level up and keep your daily streak going. Compete with others on the leaderboard."
+      },
+      "profile": {
+        "title": "Your Profile",
+        "desc": "Edit your details, redeem promo codes, and change the language and theme (light/dark)."
+      },
+      "ready": {
+        "title": "You're All Set! 🚀",
+        "desc": "You're ready to explore Mr.Food. How about creating your first recipe?"
+      }
+    }
   }
 }

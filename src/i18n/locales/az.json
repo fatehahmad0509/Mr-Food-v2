@@ -398,5 +398,55 @@
       "plus": "Plus",
       "admin": "Admin"
     }
+  },
+  "tour": {
+    "ariaLabel": "Tətbiqlə tanışlıq",
+    "skip": "Keç",
+    "next": "İrəli",
+    "back": "Geri",
+    "start": "Başlayaq!",
+    "findIn": "Menyuda:",
+    "slides": {
+      "welcome": {
+        "title": "Xoş gəldin! 👋",
+        "desc": "Mr.Food süni intellekt dəstəkli şəxsi mətbəx köməkçindir. Gəl, tətbiqi sənə qısaca tanıdaq."
+      },
+      "create": {
+        "title": "Resept yarat",
+        "desc": "Əlindəki ərzaqları və ya istədiyin yeməyi yaz, süni intellekt saniyələr içində sənə xüsusi resept hazırlasın."
+      },
+      "history": {
+        "title": "Resept tarixçəsi",
+        "desc": "Yaratdığın bütün reseptlər burada saxlanılır. İstədiyin vaxt geri qayıdıb yenidən baxa bilərsən."
+      },
+      "calorie": {
+        "title": "Kalori izləmə",
+        "desc": "Gün ərzində qəbul etdiyin və yandırdığın kaloriləri qeyd et, hədəfinə nə qədər yaxınlaşdığını izlə."
+      },
+      "caloriePhoto": {
+        "title": "Şəkillə kalori ölç",
+        "desc": "Yeməyinin şəklini çək, süni intellekt onun kalorisini təxmin etsin."
+      },
+      "chefbot": {
+        "title": "ChefBot",
+        "desc": "Yemək, qidalanma və pəhriz haqqında ağlına gələn hər şeyi süni intellekt köməkçisindən soruş."
+      },
+      "suggest": {
+        "title": "Yemək tövsiyəsi",
+        "desc": "Nə yeyəcəyinə qərar verə bilmirsən? Sənə təsadüfi bir yemək tövsiyə edək."
+      },
+      "leaderboard": {
+        "title": "XP, seriya və liderlik",
+        "desc": "Resept yaratdıqca XP qazan, səviyyəni artır və hər gün gələrək seriyanı qoru. Liderlər cədvəlində digər istifadəçilərlə yarış."
+      },
+      "profile": {
+        "title": "Profilin",
+        "desc": "Məlumatlarını redaktə et, promo kod istifadə et, dili və temanı (açıq/tünd) dəyiş."
+      },
+      "ready": {
+        "title": "Hər şey hazırdır! 🚀",
+        "desc": "Artıq Mr.Food-u kəşf etməyə hazırsan. İlk reseptini yaratmağa nə deyirsən?"
+      }
+    }
   }
 }

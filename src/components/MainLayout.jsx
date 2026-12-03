@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import AdminLayout from './AdminLayout'
+import WelcomeTour, { TOUR_FLAG } from './WelcomeTour'
 
 const NAV = [
   { path: '/',              icon: 'ph-house',                   key: 'home' },
@@ -32,6 +35,12 @@ function UserLayout() {
   const { pathname } = useLocation()
 
   const isActive = (path) => pathname === path
+  const [showTour, setShowTour] = useState(() => localStorage.getItem(TOUR_FLAG) === '1')
+
+  const closeTour = () => {
+    localStorage.removeItem(TOUR_FLAG)
+    setShowTour(false)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', overflow: 'hidden' }}>
@@ -50,6 +59,9 @@ function UserLayout() {
           </div>
         ))}
       </nav>
+      <AnimatePresence>
+        {showTour && <WelcomeTour onClose={closeTour} />}
+      </AnimatePresence>
     </div>
   )
 }

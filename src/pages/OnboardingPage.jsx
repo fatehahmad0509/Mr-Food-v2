@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/client'
 import { translateApiMessage } from '../utils/apiMessages'
+import { TOUR_FLAG } from '../components/WelcomeTour'
 
 // Quick client-side shape check (name@domain.tld); the backend does the full validation.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -72,6 +73,8 @@ export default function OnboardingPage() {
     setLoading(true)
     try {
       await api.post('/register/verify', { email: regEmail, otp_code: otp })
+      // Brand-new account: show the app tour once on the home screen
+      localStorage.setItem(TOUR_FLAG, '1')
       await refreshUser()
       navigate('/')
     } catch (err) {

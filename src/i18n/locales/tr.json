@@ -398,5 +398,55 @@
       "plus": "Plus",
       "admin": "Admin"
     }
+  },
+  "tour": {
+    "ariaLabel": "Uygulama tanıtımı",
+    "skip": "Atla",
+    "next": "İleri",
+    "back": "Geri",
+    "start": "Hadi Başlayalım!",
+    "findIn": "Alt menüde:",
+    "slides": {
+      "welcome": {
+        "title": "Hoş Geldin! 👋",
+        "desc": "Mr.Food, yapay zeka destekli kişisel mutfak asistanın. Sana uygulamayı kısaca tanıtalım."
+      },
+      "create": {
+        "title": "Tarif Oluştur",
+        "desc": "Elindeki malzemeleri ya da canının çektiği yemeği yaz, yapay zeka saniyeler içinde sana özel bir tarif hazırlasın."
+      },
+      "history": {
+        "title": "Tarif Geçmişi",
+        "desc": "Oluşturduğun bütün tarifler burada saklanır. İstediğin zaman geri dönüp tekrar bakabilirsin."
+      },
+      "calorie": {
+        "title": "Kalori Takibi",
+        "desc": "Günlük aldığın ve yaktığın kalorileri kaydet, hedefine ne kadar yaklaştığını takip et."
+      },
+      "caloriePhoto": {
+        "title": "Fotoğrafla Kalori Ölç",
+        "desc": "Yemeğinin fotoğrafını çek, yapay zeka içindeki kaloriyi tahmin etsin."
+      },
+      "chefbot": {
+        "title": "ChefBot",
+        "desc": "Yemek, beslenme ve diyet hakkında aklına takılan her şeyi yapay zeka asistanına sor."
+      },
+      "suggest": {
+        "title": "Yemek Önerisi",
+        "desc": "Ne yiyeceğine karar veremiyor musun? Sana rastgele bir yemek önerelim."
+      },
+      "leaderboard": {
+        "title": "XP, Seri ve Liderlik",
+        "desc": "Tarif oluşturdukça XP kazan, seviye atla ve her gün gelerek serini koru. Lider tablosunda diğer kullanıcılarla yarış."
+      },
+      "profile": {
+        "title": "Profilin",
+        "desc": "Bilgilerini düzenle, promo kod kullan, dili ve temayı (açık/koyu) değiştir."
+      },
+      "ready": {
+        "title": "Her Şey Hazır! 🚀",
+        "desc": "Artık Mr.Food'u keşfetmeye hazırsın. İlk tarifini oluşturmaya ne dersin?"
+      }
+    }
   }
 }

@@ -172,9 +172,10 @@ html, body, #root {
 
 /* ── Toast ───────────────────────────────────────── */
 .toast {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 16px);
-  left: 50%; transform: translateX(-50%);
+  /* Positioned by the container in Toast.jsx; no own transform so the
+     fade-up animation cannot push it off-center. */
+  max-width: 100%;
+  text-align: center;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -183,8 +184,8 @@ html, body, #root {
   font-weight: 500;
   color: var(--text);
   box-shadow: var(--shadow);
-  z-index: 9999;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 .toast.success { border-color: var(--success); color: var(--success); }

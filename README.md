@@ -104,7 +104,7 @@ All endpoints start with the `/api` prefix. See `/docs` for details and schemas.
 | Food suggestions | `GET /food-suggest`, `GET /food-suggest/limit` |
 | Leaderboard | `GET /leaderboard` |
 | Promo | `POST /promo/redeem` |
-| Admin | `/admin/users`, `/admin/users/{id}` (+ `role`, `ban`, `unban`), `/admin/stats`, `/admin/sessions`, `/admin/promo` |
+| Admin | `GET /admin/users`, `GET` · `DELETE /admin/users/{id}`, `PUT /admin/users/{id}/role` · `/ban` · `/unban`, `GET /admin/stats`, `GET /admin/sessions`, `DELETE /admin/sessions/{id}`, `POST /admin/promo`, `DELETE /admin/promo/{code}` |
 
 ## Security and background jobs
 

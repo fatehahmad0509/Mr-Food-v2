@@ -11,7 +11,8 @@ The web interface of the Mr.Food app, built with React + Vite. It is designed mo
 - Food suggestions
 - Leaderboard (XP / streak)
 - Profile settings, light/dark theme
-- 4 languages: Turkish, English, Russian, Azerbaijani (picked automatically from the browser language, English by default)
+- 4 languages: Turkish, English, Russian, Azerbaijani. English is the default for first-time visitors (the browser language is not used); the choice is saved in `localStorage` (`mrfood_lang`)
+- Admin panel: users with the `admin` role see it instead of the regular app (statistics, user management, active sessions, promo codes)
 
 ## Tech stack
 
@@ -59,6 +60,8 @@ src/
 | `/profile` | Profile |
 
 Every page except `/login` and `/register` requires login. When the API returns 401, the user is logged out automatically.
+
+Users with the `admin` role get the admin panel (`AdminLayout`) at `/` instead of the pages above. It has four tabs: statistics, users (role, ban/unban, delete), sessions (terminate) and promo codes (create).
 
 ## Setup and running
 

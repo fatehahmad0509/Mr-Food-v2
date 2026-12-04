@@ -1,6 +1,6 @@
 # Mr.Food Frontend
 
-The web interface of the Mr.Food app, built with React + Vite. It is designed mobile-first and works with the [Mr.Food Backend](https://github.com/fatehahmad0509/Mr-Food-Backend) API.
+The web interface of the Mr.Food app, built with React + Vite. It is designed mobile-first and works with the [Mr.Food Backend](../backend) API.
 
 ## Features
 

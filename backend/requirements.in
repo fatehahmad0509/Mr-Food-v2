@@ -1,0 +1,40 @@
+# Direct dependencies (edit this file).
+# requirements.txt is generated from it and pins every package, including
+# transitive ones, so deploys install exactly the same versions each time.
+# See "Updating dependencies" in README.md.
+
+# Web framework
+fastapi==0.165.0
+uvicorn[standard]==0.32.1
+
+# Database
+sqlalchemy==2.0.36
+psycopg2-binary==2.9.10
+alembic==1.14.0
+
+# Auth / Crypto
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.34
+
+# AI
+groq==1.7.0
+
+# Redis
+redis==5.2.1
+
+# Rate limiting
+slowapi==0.1.9
+
+# Config
+python-dotenv==1.2.4
+
+# Pydantic
+pydantic==2.10.3
+email-validator==2.2.0
+
+# HTTP
+httpx==0.28.1
+
+# Telemetry: fastapi pulls this in; 1.46.0 (2026-12-04) breaks fastapi 0.165.0 (every request returns 500)
+opentelemetry-api==1.45.3

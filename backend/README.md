@@ -88,6 +88,20 @@ docker run -p 8000:8000 --env-file .env mrfood-backend
 
 The container starts `uvicorn` with 2 workers on port 8000.
 
+## Updating dependencies
+
+`requirements.txt` pins every package, including transitive ones, so each deploy installs exactly the same versions. It is generated from `requirements.in`, which lists only the direct dependencies. Do not edit `requirements.txt` by hand.
+
+Why: the hosting platform builds without a cache, and unpinned transitive packages are re-resolved on every deploy. A new release of one of them (`opentelemetry-api` 1.46.0) once made every request return HTTP 500.
+
+To add or upgrade a package, edit `requirements.in` and regenerate the lock file on Linux with Python 3.11, the same target as the Dockerfile:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app python:3.11-slim sh -c   "pip install -q pip-tools && pip-compile --strip-extras -o requirements.txt requirements.in"
+```
+
+Then test the app before pushing, because a push to `main` deploys automatically.
+
 ## API endpoints
 
 All endpoints start with the `/api` prefix. See `/docs` for details and schemas.

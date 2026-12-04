@@ -91,7 +91,7 @@ def cache_delete_pattern(pattern: str) -> None:
 # ---------------------------------------------------------------------------
 
 LEADERBOARD_KEY = "leaderboard:top30"
-LEADERBOARD_TTL = 50 * 60          # 50 minutes
+LEADERBOARD_TTL = 5 * 60           # 5 minutes
 
 RECIPE_HISTORY_TTL = 10 * 60       # 10 minutes
 CALORIE_LOG_TTL = 10 * 60          # 10 minutes

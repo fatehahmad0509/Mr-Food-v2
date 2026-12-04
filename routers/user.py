@@ -435,6 +435,7 @@ def delete_account(
 
     db.delete(current_user)
     db.commit()
+    rc.cache_delete(rc.LEADERBOARD_KEY)  # the cached top-30 may still list them
     auth.clear_session_cookie(response)
     return {"ok": True, "message": "Your account has been permanently deleted."}
 

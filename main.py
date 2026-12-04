@@ -45,6 +45,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 import database
 import models
+import redis_client as rc
 from body_limit import BodySizeLimitMiddleware
 from routers import (
     admin,
@@ -309,6 +310,7 @@ def _cleanup_old_limits() -> None:
                     session.delete(stale)
                 session.commit()
                 if stale_users:
+                    rc.cache_delete(rc.LEADERBOARD_KEY)  # cached top-30 may list them
                     logger.info("Deleted %d unverified account(s) older than 24h.", len(stale_users))
                 logger.debug("Old limit/session/OTP cleanup done.")
         except Exception as exc:

@@ -94,3 +94,27 @@ Also add the frontend origin (e.g. `http://localhost:3000`) to `ALLOWED_ORIGINS`
 ## Deployment
 
 The `dist/` folder produced by `npm run build` can be uploaded to any static hosting service (Vercel, Netlify, Render Static Site, etc.). The app uses client-side routing, so all paths must be rewritten to `index.html` (SPA rewrite).
+
+Unless you build with `VITE_BACKEND_URL`, the app calls the API at `/api` on its own domain, so the hosting also needs a rewrite (proxy, not redirect) from `/api/*` to the backend. Put it **before** the SPA rewrite. Otherwise the SPA rewrite answers API calls with `index.html` and the app cannot load any data.
+
+The session cookie is `SameSite=Lax`, so the browser must reach the API on the same site as the frontend. This rewrite does that. Calling the backend's own domain from the frontend breaks login.
+
+Examples (replace `https://<your-backend>` with the backend URL):
+
+Netlify: `public/_redirects`
+```
+/api/*  https://<your-backend>/api/:splat  200
+/*      /index.html                        200
+```
+
+Vercel: `vercel.json`
+```json
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://<your-backend>/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+```
+
+Render Static Site: under *Redirects/Rewrites*, add `/api/*` → `https://<your-backend>/api/*` (Rewrite) first, then `/*` → `/index.html` (Rewrite).

@@ -30,3 +30,6 @@ email-validator==2.2.0
 
 # HTTP
 httpx==0.28.1
+
+# Telemetry: fastapi pulls this in; 1.46.0 (2026-12-04) breaks fastapi 0.165.0 (every request returns 500)
+opentelemetry-api==1.45.3

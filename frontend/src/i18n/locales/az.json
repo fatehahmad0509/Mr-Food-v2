@@ -1,0 +1,454 @@
+{
+  "app": {
+    "name": "Mr.Food",
+    "tagline": "AI ilə Resept Yarat"
+  },
+  "auth": {
+    "login": "Daxil ol",
+    "register": "Qeydiyyat",
+    "logout": "Çıxış",
+    "username": "İstifadəçi adı",
+    "password": "Şifrə",
+    "email": "E-poçt",
+    "fullName": "Ad Soyad",
+    "goal": "Hədəfiniz",
+    "dailyCalorie": "Gündəlik Kalori Hədəfi (kkal)",
+    "noAccount": "Hesabınız yoxdur?",
+    "createAccount": "Hesab yarat",
+    "hasAccount": "Artıq hesabınız var?",
+    "forgotPassword": "Şifrəmi unutdum",
+    "verify": "Təsdiqlə",
+    "otpSent": "Doğrulama kodu e-poçtunuza göndərildi.",
+    "otpCode": "6 rəqəmli kod",
+    "resendOtp": "Kodu yenidən göndər",
+    "weightLoss": "Arıqlamaq",
+    "weightGain": "Kilo almaq",
+    "maintain": "Formu qorumaq",
+    "placeholderUsername": "İstifadəçi adınız",
+    "placeholderPassword": "••••••••",
+    "placeholderEmail": "misal@email.com",
+    "placeholderFullName": "Ad və soyadınız",
+    "placeholderCalorie": "Məs: 2000",
+    "sendCode": "Kodu Göndər",
+    "newPassword": "Yeni Şifrə",
+    "resetPasswordBtn": "Şifrəni Sıfırla",
+    "resetSuccess": "Şifrəniz uğurla sıfırlandı! Daxil ola bilərsiniz.",
+    "verifyAccount": "Hesabı Doğrula",
+    "verifyAccountDesc": "Hesabınız hələ doğrulanmayıb. E-poçt ünvanınızı daxil edin, sizə yeni doğrulama kodu göndərək.",
+    "emailNotVerifiedBanner": "E-poçt ünvanınız doğrulanmayıb. Zəhmət olmasa hesabınızı doğrulayın.",
+    "sendVerificationCode": "Doğrulama Kodu Göndər",
+    "verifySuccess": "Hesab doğrulandı! Daxil olunur..."
+  },
+  "nav": {
+    "home": "Ana Səhifə",
+    "create": "Yarat",
+    "history": "Tarix",
+    "calorie": "Kalori",
+    "chefbot": "ChefBot",
+    "suggest": "Tövsiyə",
+    "caloriePhoto": "Kalori Ölç",
+    "leaderboard": "Lider",
+    "profile": "Profil"
+  },
+  "home": {
+    "greeting": "Salam",
+    "goodMorning": "Sabahınız xeyir",
+    "goodAfternoon": "Günortanız xeyir",
+    "goodEvening": "Axşamınız xeyir",
+    "goodNight": "Gecəniz xeyir",
+    "question": "Bu gün nə bişirək?",
+    "level": "Səviyyə",
+    "xp": "Ümumi XP",
+    "streak": "Seriya",
+    "dailyLimit": "Gündəlik Limit",
+    "newRecipe": "Yeni Resept Yarat",
+    "recentRecipes": "Son Yaradılanlar",
+    "seeAll": "Hamısı →",
+    "noRecipe": "Hələ resept yaradılmayıb."
+  },
+  "create": {
+    "title": "Resept Yarat",
+    "subtitle": "AI ilə anında resept öyrən",
+    "dailyUsage": "Gündəlik İstifadə",
+    "foodName": "Yemək adı",
+    "placeholder": "Məs: Mərcimək şorbası...",
+    "dietMode": "Diyet Rejimi",
+    "dietSubtitle": "Az kalorili resept",
+    "generate": "Resept Yarat",
+    "generating": "Resept hazırlanır...",
+    "ingredients": "İNGREDİYENTLƏR",
+    "steps": "HAZIRLANMA",
+    "calories": "Təxmini Kalori",
+    "limitReached": "Gündəlik limit dolub"
+  },
+  "history": {
+    "title": "Resept Tarixi",
+    "subtitle": "Yaratdığın reseptlər",
+    "empty": "Hələ resept yaradılmayıb."
+  },
+  "calorie": {
+    "title": "Kalori İzləmə",
+    "subtitle": "Gündəlik kalori balansınızı izləyin",
+    "bmr": "Bazal Metabolizma (BMR)",
+    "active": "Aktiv Kalori",
+    "intake": "Qəbul edilən Kalori",
+    "deficit": "Kalori Kəsiri",
+    "save": "Saxla",
+    "log": "Kalori Jurnalı",
+    "today": "Bu gün",
+    "goal": "Hədəf",
+    "table": "Kalori Cədvəli",
+    "empty": "Hələ qeyd yoxdur.",
+    "bmrShort": "BMR",
+    "activeShort": "Aktiv",
+    "intakeShort": "Qəbul",
+    "todayConsumed": "Bu gün istehlak edilən",
+    "kcalPlaceholder": "Kalori (kkal)",
+    "mealNamePlaceholder": "Nə yediz?",
+    "overGoal": "Gündəlik hədəfinizi {{amount}} kkal aşdınız!",
+    "noMealsYet": "Hələ yemək əlavə edilməyib.",
+    "todayValues": "Bu günün göstəriciləri",
+    "chefbotHint": "BMR-nizi Bilmirsiniz?",
+    "chefbotHintDesc": "ChefBot-a \"BMR-mi öyrənmək istəyirəm\" yazmanız kifayətdir!"
+  },
+  "chefbot": {
+    "title": "ChefBot",
+    "subtitle": "AI dəstəkli diyetisyen köməkçisi",
+    "placeholder": "Bir şey soruşun...",
+    "send": "Göndər",
+    "limitReached": "Gündəlik mesaj limitinə çatdınız.",
+    "dailyLimit": "Gündəlik Mesaj Hüququ",
+    "greeting": "Salam! Mən ChefBot, süni intellekt dəstəkli diyetisyen köməkçinizəm. Kalori, pəhriz və qidalanma haqqında hər şeyi soruşa bilərsiniz! 🥗"
+  },
+  "suggest": {
+    "title": "Mənə Yemək Tövsiyə Et 🎲",
+    "subtitle": "Təsadüfi bir yemək kəşf et",
+    "dailyLimit": "Gündəlik Tövsiyə Hüququ",
+    "dietMode": "Diyet Rejimi",
+    "dietSubtitle": "Yalnız diyet yeməklərindən tövsiyə et",
+    "button": "Yemək Tövsiyə Et!",
+    "empty": "Düyməyə basaraq tövsiyə alın!",
+    "searching": "Tövsiyə axtarılır..."
+  },
+  "caloriePhoto": {
+    "title": "Kalori Ölçər",
+    "subtitle": "Şəkil çək, kalorini öyrən",
+    "dailyLimit": "Gündəlik Analiz Hüququ",
+    "upload": "Şəkil yükləmək üçün toxunun",
+    "formats": "JPG, PNG",
+    "fileTooLarge": "Şəkil çox böyükdür. Zəhmət olmasa daha kiçik şəkil seçin.",
+    "imageReadError": "Bu şəkli oxumaq mümkün olmadı. Başqa şəkil yoxlayın.",
+    "change": "Şəkli dəyişdir",
+    "details": "Ətraflı (istəyə görə)",
+    "detailsPlaceholder": "Məs: porsiya ölçüsü...",
+    "analyze": "Kalori Ölç",
+    "analyzing": "Şəkil analiz edilir...",
+    "food": "Yemək",
+    "totalCalories": "Ümumi Kalori",
+    "protein": "Zülal",
+    "carbs": "Karbohidrat",
+    "fat": "Yağ",
+    "portion": "Porsiya",
+    "description": "TƏSVİR",
+    "previewAlt": "Önizləmə"
+  },
+  "leaderboard": {
+    "title": "Lider Cədvəli",
+    "subtitle": "Ən yüksək XP-li istifadəçilər",
+    "yourRank": "Sənin Sıran",
+    "loading": "Yüklənir...",
+    "totalUsers_one": "{{count}} istifadəçi",
+    "totalUsers_other": "{{count}} istifadəçi"
+  },
+  "profile": {
+    "title": "Profil",
+    "settings": "Parametrlər",
+    "goal": "Hədəf",
+    "dailyCalorie": "Gündəlik Kalori Hədəfi",
+    "changePassword": "Şifrəni dəyişdir",
+    "changeEmail": "E-poçtu dəyişdir",
+    "changeUsername": "İstifadəçi adını dəyişdir",
+    "deleteAccount": "Hesabı sil",
+    "promoCode": "Promo Kod",
+    "redeem": "İstifadə et",
+    "theme": "Tema",
+    "language": "Dil",
+    "dark": "Tünd",
+    "light": "Açıq",
+    "logout": "Çıxış",
+    "plus": "Plus Üzvlük",
+    "plusFeatures": "Plus xüsusiyyətləri",
+    "editProfile": "Profili redaktə et",
+    "sectionAccount": "HESAB",
+    "sectionPreferences": "TƏRCİHLƏR",
+    "sectionOther": "DİGƏR",
+    "currentPassword": "Mövcud Şifrə",
+    "newEmail": "Yeni E-poçt",
+    "otpSentNewEmail": "{{email}} ünvanına təsdiq kodu göndərdik.",
+    "newUsername": "Yeni İstifadəçi adı",
+    "enterPassword": "Şifrənizi daxil edin",
+    "continue": "Davam et",
+    "deleteForever": "Hesabı həmişəlik sil",
+    "deleteWarning": "⚠️ Bu əməliyyat geri qaytarıla bilməz. Bütün məlumatlarınız həmişəlik silinəcək."
+  },
+  "onboarding": {
+    "step1Title": "Mr.Food-a Xoş Gəldiniz! 🍽️",
+    "step1Desc": "AI dəstəkli şəxsi aşpaz köməkçiniz. Saniyələr içində resept yaradın, kalorini izləyin.",
+    "step2Title": "Nə Qazanacaqsınız?",
+    "step2Features": [
+      "Limitsiz resept kəşfi",
+      "Şəxsi kalori izləmə",
+      "AI ChefBot diyetisyen",
+      "Şəkillə kalori ölçmə",
+      "XP və səviyyə sistemi",
+      "Lider cədvəlində yer al"
+    ],
+    "step3Title": "Hesabınızı Yaradın",
+    "step3Subtitle": "Şəxsi məlumatlarınızı daxil edin",
+    "step4Title": "Son Addım",
+    "step4Subtitle": "Hədəflərinizi müəyyənləşdirin",
+    "step5Title": "Necə İstifadə Etməli? 🚀",
+    "step5Features": [
+      {
+        "icon": "ph-chef-hat",
+        "title": "Resept Yarat",
+        "desc": "Yemək adını yazın, AI resepti hazırlasın."
+      },
+      {
+        "icon": "ph-fire",
+        "title": "Kalori İzləmə",
+        "desc": "Gündəlik kalori balansınızı qeyd edin."
+      },
+      {
+        "icon": "ph-robot",
+        "title": "ChefBot",
+        "desc": "AI diyetisyeninizə hər şeyi soruşun."
+      },
+      {
+        "icon": "ph-camera",
+        "title": "Kalori Ölç",
+        "desc": "Yemeyin şəklini çək, kalorini öyrən."
+      }
+    ],
+    "step6Title": "Plus Üzvlük Üstünlükləri ⭐",
+    "step6Features": [
+      "Gündə 20 resept yaratma",
+      "50 ChefBot mesajı",
+      "10 şəkil analizi",
+      "20 yemək tövsiyəsi",
+      "Prioritet dəstək"
+    ],
+    "next": "İrəli",
+    "back": "Geri",
+    "start": "Başla!",
+    "finish": "Tətbiqə Keç",
+    "allFieldsRequired": "Bütün sahələr tələb olunur.",
+    "verifyTitle": "E-poçt Təsdiqi"
+  },
+  "common": {
+    "loading": "Yüklənir...",
+    "error": "Xəta baş verdi.",
+    "success": "Uğurlu!",
+    "save": "Saxla",
+    "cancel": "Ləğv et",
+    "confirm": "Təsdiqlə",
+    "delete": "Sil",
+    "edit": "Redaktə",
+    "close": "Bağla",
+    "back": "Geri",
+    "of": "/",
+    "daily": "Gündəlik",
+    "unlimited": "Limitsiz",
+    "diet": "Diyet",
+    "levelShort": "Sə.",
+    "kcal": "kkal"
+  },
+  "api": {
+    "errors": {
+      "adminCantBeBanned": "Admin istifadəçi bloklana bilməz.",
+      "adminCantBeDeleted": "Admin istifadəçi silinə bilməz.",
+      "adminCantUseFeature": "Admin istifadəçilər bu xüsusiyyəti istifadə edə bilməz.",
+      "generic": "Xəta baş verdi, yenidən cəhd edin.",
+      "invalidToken": "Kodun vaxtı bitib və ya etibarsızdır.",
+      "otpAttemptsExceeded": "Həddindən artıq səhv cəhd. Zəhmət olmasa, yeni kod istəyin.",
+      "otpRequestLimit": "Həddindən artıq kod istənildi. Zəhmət olmasa, bir az sonra yenidən cəhd edin.",
+      "incorrectPassword": "Şifrə yanlışdır.",
+      "incorrectCredentials": "İstifadəçi adı və ya şifrə yanlışdır.",
+      "invalidOtp": "Yanlış və ya vaxtı bitmiş kod.",
+      "invalidRequest": "Yanlış sorğu.",
+      "noEmailFound": "Qeydiyyatdan keçmiş e-poçt ünvanı tapılmadı.",
+      "noMealFound": "Uyğun yemək qeydi tapılmadı.",
+      "promoNotFound": "Promo kod tapılmadı.",
+      "sessionNotFoundLogin": "Sessiya tapılmadı. Zəhmət olmasa daxil olun.",
+      "sessionNotFound": "Sessiya tapılmadı.",
+      "currentPasswordIncorrect": "Mövcud şifrə yanlışdır.",
+      "sessionExpired": "Sessiyanın vaxtı bitib və ya etibarsızdır. Yenidən daxil olun.",
+      "codeExists": "Bu kod artıq mövcuddur.",
+      "emailTaken": "Bu e-poçt ünvanı artıq qeydiyyatdan keçib.",
+      "needExistingEmail": "E-poçt ünvanınızı dəyişmək üçün mövcud e-poçt ünvanınız olmalıdır.",
+      "userNotFound": "İstifadəçi tapılmadı.",
+      "usernameTaken": "Bu istifadəçi adı artıq alınıb.",
+      "cantBanSelf": "Özünüzü bloklaya bilməzsiniz.",
+      "cantDeleteSelf": "Öz hesabınızı silə bilməzsiniz.",
+      "noPermission": "Bu əməliyyat üçün icazəniz yoxdur.",
+      "needEmailForPassword": "Şifrənizi dəyişmək üçün qeydiyyatdan keçmiş e-poçt ünvanınız olmalıdır.",
+      "accountBanned": "Hesabınız bloklanıb. Zəhmət olmasa dəstək komandası ilə əlaqə saxlayın.",
+      "emailNotVerified": "E-poçt ünvanınız təsdiqlənməyib.",
+      "emailNotVerifiedCheck": "E-poçt ünvanınız təsdiqlənməyib. Zəhmət olmasa e-poçtunuzu yoxlayın.",
+      "chefbotLimit": "Gündəlik ChefBot mesaj limitinizə ({{count}}) çatdınız, sabah yenidən cəhd edin.",
+      "foodSuggestLimit": "Gündəlik yemək tövsiyəsi limitinizə ({{count}}) çatdınız, sabah yenidən cəhd edin.",
+      "recipeLimit": "Gündəlik resept yaratma limitinizə ({{count}}) çatdınız, sabah yenidən cəhd edin.",
+      "caloriePhotoLimitPlus": "Gündəlik kalori analiz limitinizə ({{count}}) çatdınız. Plus üzvlüyünüzlə 10 analiz edə bilərsiniz.",
+      "caloriePhotoLimitFree": "Gündəlik kalori analiz limitinizə ({{count}}) çatdınız. Plus üzvlüyə keçərək 10 analiz edə bilərsiniz.",
+      "noFoodDetected": "Şəkildə yemək aşkar edilmədi. Zəhmət olmasa aydın yemək şəkli yükləyin.",
+      "promoEmpty": "Promo kod boş ola bilməz.",
+      "promoTooLong": "Promo kod ən çox 10 simvol ola bilər.",
+      "invalidEmail": "Zəhmət olmasa, düzgün e-poçt ünvanı daxil edin.",
+      "emailTooLong": "E-poçt ünvanı ən çox 50 simvol ola bilər.",
+      "cantChangeOwnRole": "Öz rolunuzu dəyişə bilməzsiniz.",
+      "adminRoleCantChange": "Admin istifadəçinin rolu dəyişdirilə bilməz."
+    },
+    "success": {
+      "passwordUpdated": "Şifrəniz uğurla yeniləndi.",
+      "passwordUpdatedLogin": "Şifrəniz uğurla yeniləndi. Zəhmət olmasa daxil olun.",
+      "sessionTerminated": "Sessiya sonlandırıldı.",
+      "codeSent": "Kod göndərildi.",
+      "linkSent": "Link göndərildi.",
+      "alreadyVerified": "Bu hesab artıq təsdiqlənib.",
+      "accountDeleted": "Hesabınız həmişəlik silindi.",
+      "emailUpdated": "E-poçt ünvanınız uğurla yeniləndi."
+    },
+    "promo": {
+      "invalid": "Yanlış promo kod.",
+      "expired": "Bu kodun müddəti bitib.",
+      "alreadyUsed": "Bu kodu artıq istifadə etmisiniz.",
+      "wonXp": "Təbriklər! {{xp}} XP qazandınız!",
+      "limitsReset": "Təbriklər! Gündəlik limitləriniz sıfırlandı!",
+      "undefinedReward": "Bu kodun mükafat növü müəyyən edilməyib."
+    },
+    "admin": {
+      "banRemoved": "'{{username}}' blokajı qaldırıldı.",
+      "userBlocked": "'{{username}}' bloklandı və bütün sessiyaları sonlandırıldı.",
+      "promoDeleted": "'{{code}}' promo kodu silindi.",
+      "userDeleted": "'{{username}}' istifadəçisi silindi."
+    }
+  },
+  "toasts": {
+    "recipeReady": "Resept hazırdır! 🍽️",
+    "calorieSaved": "Kalori saxlanıldı! 🔥",
+    "dailyLimitReached": "Gündəlik limit dolub.",
+    "roleUpdated": "Rol yeniləndi",
+    "userDeleted": "İstifadəçi silindi",
+    "userBanned": "İstifadəçi bloklandı",
+    "userUnbanned": "Blokaj qaldırıldı",
+    "sessionTerminated": "Sessiya sonlandırıldı",
+    "promoCreated": "Promo kod yaradıldı",
+    "genericError": "Xəta"
+  },
+  "admin": {
+    "title": "Admin Paneli",
+    "tabs": {
+      "stats": "Statistika",
+      "users": "İstifadəçilər",
+      "sessions": "Sessiyalar",
+      "promo": "Promo Kod"
+    },
+    "stats": {
+      "totalUsers": "Ümumi istifadəçi",
+      "plusUsers": "Plus üzvlər",
+      "admins": "Adminlər",
+      "totalRecipes": "Ümumi resept",
+      "calorieLogs": "Kalori qeydləri",
+      "activeSessions": "Aktiv sessiyalar",
+      "activePromos": "Aktiv promolar"
+    },
+    "users": {
+      "title": "İstifadəçilər",
+      "page": "Səhifə {{page}}",
+      "colId": "ID",
+      "colUser": "İstifadəçi",
+      "colEmail": "E-poçt",
+      "colRole": "Rol",
+      "colXp": "XP",
+      "colActions": "Əməliyyatlar",
+      "ban": "Blokla",
+      "unban": "Blokdan çıxar",
+      "delete": "Sil",
+      "confirmDelete": "\"{{username}}\" istifadəçisini silmək istədiyinizə əminsiniz?"
+    },
+    "sessions": {
+      "title": "Aktiv sessiyalar ({{total}})",
+      "colUser": "İstifadəçi",
+      "colIp": "IP",
+      "colUserAgent": "Brauzer",
+      "colExpires": "Bitmə",
+      "colAction": "Əməliyyat",
+      "terminate": "Sonlandır"
+    },
+    "promo": {
+      "title": "Promo kod yarat",
+      "code": "Kod",
+      "rewardType": "Mükafat növü",
+      "rewardXp": "⭐ XP",
+      "rewardLimitReset": "🔄 Limitləri sıfırla",
+      "xpAmount": "XP miqdarı",
+      "usageCount": "İstifadə sayı",
+      "create": "Yarat"
+    },
+    "roles": {
+      "user": "İstifadəçi",
+      "plus": "Plus",
+      "admin": "Admin"
+    }
+  },
+  "tour": {
+    "ariaLabel": "Tətbiqlə tanışlıq",
+    "skip": "Keç",
+    "next": "İrəli",
+    "back": "Geri",
+    "start": "Başlayaq!",
+    "findIn": "Menyuda:",
+    "slides": {
+      "welcome": {
+        "title": "Xoş gəldin! 👋",
+        "desc": "Mr.Food süni intellekt dəstəkli şəxsi mətbəx köməkçindir. Gəl, tətbiqi sənə qısaca tanıdaq."
+      },
+      "create": {
+        "title": "Resept yarat",
+        "desc": "Əlindəki ərzaqları və ya istədiyin yeməyi yaz, süni intellekt saniyələr içində sənə xüsusi resept hazırlasın."
+      },
+      "history": {
+        "title": "Resept tarixçəsi",
+        "desc": "Yaratdığın bütün reseptlər burada saxlanılır. İstədiyin vaxt geri qayıdıb yenidən baxa bilərsən."
+      },
+      "calorie": {
+        "title": "Kalori izləmə",
+        "desc": "Gün ərzində qəbul etdiyin və yandırdığın kaloriləri qeyd et, hədəfinə nə qədər yaxınlaşdığını izlə."
+      },
+      "caloriePhoto": {
+        "title": "Şəkillə kalori ölç",
+        "desc": "Yeməyinin şəklini çək, süni intellekt onun kalorisini təxmin etsin."
+      },
+      "chefbot": {
+        "title": "ChefBot",
+        "desc": "Yemək, qidalanma və pəhriz haqqında ağlına gələn hər şeyi süni intellekt köməkçisindən soruş."
+      },
+      "suggest": {
+        "title": "Yemək tövsiyəsi",
+        "desc": "Nə yeyəcəyinə qərar verə bilmirsən? Sənə təsadüfi bir yemək tövsiyə edək."
+      },
+      "leaderboard": {
+        "title": "XP, seriya və liderlik",
+        "desc": "Resept yaratdıqca XP qazan, səviyyəni artır və hər gün gələrək seriyanı qoru. Liderlər cədvəlində digər istifadəçilərlə yarış."
+      },
+      "profile": {
+        "title": "Profilin",
+        "desc": "Məlumatlarını redaktə et, promo kod istifadə et, dili və temanı (açıq/tünd) dəyiş."
+      },
+      "ready": {
+        "title": "Hər şey hazırdır! 🚀",
+        "desc": "Artıq Mr.Food-u kəşf etməyə hazırsan. İlk reseptini yaratmağa nə deyirsən?"
+      }
+    }
+  }
+}

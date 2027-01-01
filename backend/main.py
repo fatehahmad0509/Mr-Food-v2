@@ -39,13 +39,14 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
+from client_ip import client_ip
 from sqlalchemy import text
 from starlette.middleware.base import BaseHTTPMiddleware
 
 import database
 import models
 import redis_client as rc
+from access_log import AccessLogMiddleware, silence_uvicorn_access_log
 from body_limit import BodySizeLimitMiddleware
 from routers import (
     admin,
@@ -68,12 +69,14 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
+# uvicorn's access log shows the proxy IP; AccessLogMiddleware replaces it.
+silence_uvicorn_access_log()
 
 # ---------------------------------------------------------------------------
 # SlowAPI rate limiter
 # ---------------------------------------------------------------------------
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 # ---------------------------------------------------------------------------
 # FastAPI application
@@ -225,6 +228,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Added last = outermost: logs every request, including CORS/413/403 answers.
+app.add_middleware(AccessLogMiddleware)
 
 # ---------------------------------------------------------------------------
 # Database initialisation & startup migration

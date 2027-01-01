@@ -40,9 +40,9 @@ import redis_client as rc
 import schemas
 from database import get_db
 from slowapi import Limiter
-from slowapi.util import get_remote_address
+from client_ip import client_ip
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -338,7 +338,7 @@ def login(
     auth.set_session_cookie(response, session_id)
 
     if user.email:
-        ip = request.client.host if request.client else "Unknown"
+        ip = client_ip(request)
         ua = request.headers.get("user-agent", "")
         _send_login_notification_async(user.email, user.username, ip, ua)
 

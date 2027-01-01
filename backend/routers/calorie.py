@@ -12,7 +12,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, Request
 from slowapi import Limiter
-from slowapi.util import get_remote_address
+from client_ip import client_ip
 
 import auth
 import models
@@ -21,7 +21,7 @@ import schemas
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 
 def _get_turkey_date():

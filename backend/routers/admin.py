@@ -31,9 +31,9 @@ from database import get_db
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 from slowapi import Limiter
-from slowapi.util import get_remote_address
+from client_ip import client_ip
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_ip)
 
 
 # ---------------------------------------------------------------------------

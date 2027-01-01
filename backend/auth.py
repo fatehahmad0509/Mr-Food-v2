@@ -10,6 +10,7 @@ from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
 import models
+from client_ip import client_ip
 from database import get_db
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,7 @@ def create_session(
     """
     token = secrets.token_urlsafe(32)
     expires_at = datetime.utcnow() + timedelta(days=SESSION_EXPIRE_DAYS)
-    ip = request.client.host if request.client else None
+    ip = client_ip(request)
     ua = request.headers.get("user-agent", "")[:512]
 
     session = models.Session(

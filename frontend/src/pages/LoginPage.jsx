@@ -51,6 +51,10 @@ export default function LoginPage() {
   const [newPass,     setNewPass]     = useState('')
   const [resetDone,   setResetDone]   = useState(false)
 
+  // 2FA (emailed login code)
+  const [twofaStep, setTwofaStep] = useState(false)
+  const [twofaCode, setTwofaCode] = useState('')
+
   // verify (unverified account)
   const [verifyFlow,    setVerifyFlow]    = useState('idle') // 'idle'|'prompt'|'verify'
   const [verifyEmail,   setVerifyEmail]   = useState('')
@@ -63,8 +67,9 @@ export default function LoginPage() {
     e.preventDefault()
     setError(''); setLoading(true)
     try {
-      await login(username, password)
-      navigate('/')
+      const res = await login(username, password)
+      if (res?.twofa_required) { setTwofaStep(true); setTwofaCode('') }
+      else navigate('/')
     } catch (err) {
       const detail = err.response?.data?.detail || ''
       const isUnverified =
@@ -76,6 +81,17 @@ export default function LoginPage() {
       } else {
         setError(translateApiMessage(detail, t) || t('common.error'))
       }
+    } finally { setLoading(false) }
+  }
+
+  const handleTwofa = async (e) => {
+    e.preventDefault()
+    setError(''); setLoading(true)
+    try {
+      await login(username, password, twofaCode.trim())
+      navigate('/')
+    } catch (err) {
+      setError(translateApiMessage(err.response?.data?.detail, t) || t('common.error'))
     } finally { setLoading(false) }
   }
 
@@ -284,8 +300,46 @@ export default function LoginPage() {
               </motion.div>
             )}
 
+            {/* ── LOGIN: 2FA code ────────────────────────────────────────── */}
+            {verifyFlow === 'idle' && !forgotMode && twofaStep && (
+              <motion.div key="twofa" {...fade}>
+                <div className="card" style={{ padding: 24 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+                    <button onClick={() => { setTwofaStep(false); setTwofaCode(''); setError('') }}
+                      style={{ background: 'none', border: 'none', color: 'var(--text2)', cursor: 'pointer', padding: 0 }}>
+                      <i className="ph ph-arrow-left" style={{ fontSize: 20 }} />
+                    </button>
+                    <h2 style={{ fontSize: 18, fontWeight: 700 }}>{t('auth.verify')}</h2>
+                  </div>
+                  {error && <div className="msg error">{error}</div>}
+                  <form onSubmit={handleTwofa}>
+                    <div className="msg success" style={{ marginBottom: 16 }}>{t('auth.otpSent')}</div>
+                    <div className="form-group">
+                      <label className="label">{t('auth.otpCode')}</label>
+                      <div className="input-wrap">
+                        <i className="ph ph-key icon-left" />
+                        <input className="input has-left" value={twofaCode}
+                          onChange={e => setTwofaCode(e.target.value)}
+                          placeholder="123456" maxLength={6} inputMode="numeric" autoComplete="one-time-code"
+                          style={{ letterSpacing: 4, textAlign: 'center' }} required autoFocus />
+                      </div>
+                    </div>
+                    <button className="btn" type="submit" disabled={loading}>
+                      {loading ? <span className="spinner" style={{ width: 18, height: 18 }} /> : t('auth.verify')}
+                    </button>
+                    <div style={{ textAlign: 'center', marginTop: 14 }}>
+                      <button type="button" onClick={handleLogin} disabled={loading}
+                        style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: 13, cursor: 'pointer', padding: 0 }}>
+                        {t('auth.resendOtp')}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </motion.div>
+            )}
+
             {/* ── LOGIN ──────────────────────────────────────────────────── */}
-            {verifyFlow === 'idle' && !forgotMode && (
+            {verifyFlow === 'idle' && !forgotMode && !twofaStep && (
               <motion.div key="login" {...fade}>
                 <div className="card" style={{ padding: 24 }}>
                   <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 20 }}>{t('auth.login')}</h2>

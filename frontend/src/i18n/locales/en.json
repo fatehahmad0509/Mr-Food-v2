@@ -168,6 +168,8 @@
     "changePassword": "Change Password",
     "changeEmail": "Change Email",
     "changeUsername": "Change Username",
+    "twofa": "Two-Step Verification",
+    "twofaDesc": "Enter your password to confirm.",
     "deleteAccount": "Delete Account",
     "promoCode": "Promo Code",
     "redeem": "Redeem",

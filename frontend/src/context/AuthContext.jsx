@@ -25,9 +25,14 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:logout', handler)
   }, [fetchUser])
 
-  const login = async (username, password) => {
-    await api.post('/login', { username, password })
+  // Returns { twofa_required: true } when an emailed code is still needed (no session yet)
+  const login = async (username, password, otp_code) => {
+    const { data } = otp_code
+      ? await api.post('/login/2fa', { username, password, otp_code })
+      : await api.post('/login', { username, password })
+    if (data?.twofa_required) return data
     await fetchUser()
+    return data
   }
 
   const logout = async () => {

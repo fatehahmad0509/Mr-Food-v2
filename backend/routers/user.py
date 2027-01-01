@@ -307,14 +307,7 @@ def register_verify(
 
 
 
-@router.post("/api/login")
-@limiter.limit("5/minute")
-def login(
-    request: Request,
-    response: Response,
-    login_req: schemas.LoginRequest,
-    db: Session = Depends(get_db),
-):
+def _check_credentials(db: Session, login_req: schemas.LoginRequest) -> models.User:
     username = login_req.username.strip()
     user = (
         db.query(models.User)
@@ -330,7 +323,44 @@ def login(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Your account has been blocked. Please contact the support team.",
         )
+    return user
 
+
+@router.post("/api/login")
+@limiter.limit("5/minute")
+def login(
+    request: Request,
+    response: Response,
+    login_req: schemas.LoginRequest,
+    db: Session = Depends(get_db),
+):
+    user = _check_credentials(db, login_req)
+
+    if user.is_twofa_active and user.email:
+        otp = _generate_otp()
+        _store_otp_db(db, user.id, "login_2fa", otp)
+        if not mail.send_login_2fa_otp(user.email, user.username, otp):
+            raise HTTPException(status_code=500, detail="An error has occured, please try again.")
+        return {"ok": True, "twofa_required": True}
+
+    return _finish_login(request, response, db, user)
+
+
+@router.post("/api/login/2fa")
+@limiter.limit("5/minute")
+def login_2fa(
+    request: Request,
+    response: Response,
+    req: schemas.Login2FARequest,
+    db: Session = Depends(get_db),
+):
+    # Password is re-checked so no half-authenticated state is kept on the server
+    user = _check_credentials(db, req)
+    _verify_otp_db(db, user.id, "login_2fa", req.otp_code)
+    return _finish_login(request, response, db, user)
+
+
+def _finish_login(request: Request, response: Response, db: Session, user: models.User) -> dict:
     _check_streak(user)
     db.commit()
 
@@ -386,9 +416,29 @@ def get_user_me(request: Request, auth_data=Depends(auth.get_current_user_with_d
         "xp": current_user.xp or 0,
         "level": current_user.level or 1,
         "streak": current_user.streak or 0,
+        "is_twofa_active": bool(current_user.is_twofa_active),
     }
     rc.cache_set(rc.user_me_key(current_user.id), data, rc.USER_ME_TTL)
     return data
+
+
+@router.post("/api/user/2fa")
+@limiter.limit("5/minute")
+def set_twofa(
+    request: Request,
+    req: schemas.TwoFAToggleRequest,
+    auth_data=Depends(auth.get_current_user_with_db),
+):
+    """Turn login 2FA on/off. Password is required so a stolen session can't disable it."""
+    current_user, db = auth_data
+    if not auth.verify_password(req.password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="The current password is incorrect.")
+    if req.enabled and not current_user.email:
+        raise HTTPException(status_code=400, detail="An email address is required to enable 2FA.")
+    current_user.is_twofa_active = req.enabled
+    db.commit()
+    rc.cache_delete(rc.user_me_key(current_user.id))
+    return {"ok": True, "is_twofa_active": current_user.is_twofa_active}
 
 
 @router.put("/api/user/profile")

@@ -128,6 +128,15 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class Login2FARequest(LoginRequest):
+    otp_code: str
+
+    @field_validator("otp_code")
+    @classmethod
+    def otp_valid(cls, v: str) -> str:
+        return _validate_otp(v)
+
+
 class RegisterVerify(BaseModel):
     email: str
     otp_code: str
@@ -192,8 +201,14 @@ class UserMeResponse(BaseModel):
     xp: int = 0
     level: int = 1
     streak: int = 0
+    is_twofa_active: bool = False
 
     model_config = {"from_attributes": True}
+
+
+class TwoFAToggleRequest(BaseModel):
+    enabled: bool
+    password: str
 
 
 class DeleteAccountRequest(BaseModel):

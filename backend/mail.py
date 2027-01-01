@@ -102,6 +102,20 @@ def send_register_otp(to_email: str, username: str, otp_code: str) -> bool:
         html_body=html,
     )
 
+def send_login_2fa_otp(to_email: str, username: str, otp_code: str) -> bool:
+    html = _otp_template(
+        title="Login Verification",
+        intro=f"Hello <strong>{_h(username)}</strong>, use the code below to finish signing in.",
+        otp_code=otp_code,
+        note="This code is valid for 10 minutes. If this wasn't you, change your password immediately.",
+    )
+    return _send_via_brevo(
+        to_email=to_email,
+        to_name=username,
+        subject="Mr.Food — Login Verification Code",
+        html_body=html,
+    )
+
 def _send_via_brevo(to_email: str, to_name: str, subject: str, html_body: str) -> bool:
     """POST to Brevo transactional email API. Returns True on success."""
     if not BREVO_API_KEY:

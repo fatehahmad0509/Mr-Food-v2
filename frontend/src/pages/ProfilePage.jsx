@@ -57,6 +57,38 @@ function OtpInput({ value, onChange, label }) {
   )
 }
 
+function TwoFAModal({ enabled, onClose, refreshUser }) {
+  const { t } = useTranslation()
+  const [pw, setPw] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const submit = async () => {
+    setError(''); setLoading(true)
+    try {
+      await api.post('/user/2fa', { enabled: !enabled, password: pw })
+      await refreshUser(); showToast(t('common.success')); onClose()
+    } catch (err) {
+      setError(translateApiMessage(err.response?.data?.detail, t) || t('common.error'))
+    } finally { setLoading(false) }
+  }
+
+  return (
+    <>
+      {error && <div className="msg error">{error}</div>}
+      <p style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 12 }}>{t('profile.twofaDesc')}</p>
+      <div className="form-group">
+        <label className="label">{t('profile.currentPassword')}</label>
+        <input className="input" type="password" value={pw} onChange={e => setPw(e.target.value)}
+          placeholder={t('auth.placeholderPassword')} maxLength={50} autoComplete="current-password" />
+      </div>
+      <button className="btn" onClick={submit} disabled={loading || !pw}>
+        {loading ? <Spinner /> : t('common.save')}
+      </button>
+    </>
+  )
+}
+
 function ChangePasswordModal() {
   const { t } = useTranslation()
   const { logout } = useAuth()
@@ -370,6 +402,16 @@ export default function ProfilePage() {
         {/* Preferences */}
         <div style={sectionTitleStyle}>{t('profile.sectionPreferences')}</div>
         <div className="profile-list" style={{ marginBottom: 16 }}>
+          <div className="profile-item" onClick={() => setModal('twofa')}>
+            <div className="item-icon"><i className="ph ph-shield-check" /></div>
+            <div className="item-label">{t('profile.twofa')}</div>
+            <span role="switch" aria-checked={!!user?.is_twofa_active} aria-label={t('profile.twofa')}
+              style={{ width: 40, height: 22, borderRadius: 999, padding: 2, display: 'flex', alignItems: 'center',
+                background: user?.is_twofa_active ? 'var(--primary)' : 'var(--border)',
+                justifyContent: user?.is_twofa_active ? 'flex-end' : 'flex-start', transition: 'background .2s' }}>
+              <span style={{ width: 18, height: 18, borderRadius: '50%', background: '#fff' }} />
+            </span>
+          </div>
           <div className="profile-item" onClick={toggle}>
             <div className="item-icon"><i className="ph ph-moon" /></div>
             <div className="item-label">{t('profile.theme')}</div>
@@ -420,6 +462,10 @@ export default function ProfilePage() {
           <button className="btn" onClick={handleProfileSave} disabled={profileLoading}>
             {profileLoading ? <Spinner /> : t('common.save')}
           </button>
+        </Modal>
+
+        <Modal open={modal === 'twofa'} onClose={close} title={t('profile.twofa')}>
+          <TwoFAModal enabled={!!user?.is_twofa_active} onClose={close} refreshUser={refreshUser} />
         </Modal>
 
         <Modal open={modal === 'password'} onClose={close} title={t('profile.changePassword')}>

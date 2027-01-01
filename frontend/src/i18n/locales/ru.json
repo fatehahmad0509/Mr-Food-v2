@@ -170,6 +170,8 @@
     "changePassword": "Изменить пароль",
     "changeEmail": "Изменить почту",
     "changeUsername": "Изменить имя",
+    "twofa": "Двухэтапная проверка",
+    "twofaDesc": "Введите пароль для подтверждения.",
     "deleteAccount": "Удалить аккаунт",
     "promoCode": "Промокод",
     "redeem": "Применить",

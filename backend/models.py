@@ -36,6 +36,8 @@ class User(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     is_banned = Column(Boolean, default=False, nullable=False, server_default="false")
+    # Email OTP required at login when true
+    is_twofa_active = Column(Boolean, default=False, nullable=False, server_default="false")
 
     # Relationships
     sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")

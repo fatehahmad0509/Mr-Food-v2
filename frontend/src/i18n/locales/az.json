@@ -168,6 +168,8 @@
     "changePassword": "Şifrəni dəyişdir",
     "changeEmail": "E-poçtu dəyişdir",
     "changeUsername": "İstifadəçi adını dəyişdir",
+    "twofa": "İki Addımlı Doğrulama",
+    "twofaDesc": "Təsdiqləmək üçün şifrənizi daxil edin.",
     "deleteAccount": "Hesabı sil",
     "promoCode": "Promo Kod",
     "redeem": "İstifadə et",

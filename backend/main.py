@@ -254,6 +254,11 @@ def init_database() -> None:
             "ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0"
         ))
 
+        conn.execute(text(
+            "ALTER TABLE users "
+            "ADD COLUMN IF NOT EXISTS is_twofa_active BOOLEAN NOT NULL DEFAULT false"
+        ))
+
         # Sessions: sessions.id now stores SHA-256(cookie token) (64 hex chars)
         # instead of the raw token. Widen the column, then hash the rows that still
         # hold a raw token. Hashing (instead of deleting) keeps everyone logged in:

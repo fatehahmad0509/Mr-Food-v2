@@ -71,7 +71,7 @@ def send_login_notification(to_email: str, username: str, ip_address: str, user_
         <tr>
           <td style="background:#f9f9f9;border-radius:0 0 12px 12px;
                      padding:16px 32px;text-align:center;">
-            <p style="margin:0;color:#bbb;font-size:12px;">© 2024 Mr.Food.</p>
+            <p style="margin:0;color:#bbb;font-size:12px;">© 2026 Mr.Food.</p>
           </td>
         </tr>
       </table>
@@ -198,7 +198,7 @@ def _otp_template(title: str, intro: str, otp_code: str, note: str) -> str:
           <td style="background:#f9f9f9;border-radius:0 0 12px 12px;
                      padding:16px 32px;text-align:center;">
             <p style="margin:0;color:#bbb;font-size:12px;">
-              © 2024 Mr.Food. All rights reserved.
+              © 2026 Mr.Food. All rights reserved.
             </p>
           </td>
         </tr>
@@ -262,7 +262,7 @@ def send_email_changed_notice(to_email: str, username: str, new_email: str) -> b
         <tr>
           <td style="background:#f9f9f9;border-radius:0 0 12px 12px;
                      padding:16px 32px;text-align:center;">
-            <p style="margin:0;color:#bbb;font-size:12px;">© 2024 Mr.Food.</p>
+            <p style="margin:0;color:#bbb;font-size:12px;">© 2026 Mr.Food.</p>
           </td>
         </tr>
       </table>
